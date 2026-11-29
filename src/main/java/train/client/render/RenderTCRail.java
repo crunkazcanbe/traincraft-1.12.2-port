@@ -139,6 +139,16 @@ public class RenderTCRail extends TileEntitySpecialRenderer {
 						modelLeftSwitchTurn.render("large_90", railTile, x, y, z);
 						break;
 					}
+					// #20: 11x11 switches had no case here and fell back to the 6x6 model
+					case VERY_LARGE_SWITCH:
+					case VERY_LARGE_RIGHT_SWITCH: {
+						modelRightSwitchTurn.render("very_large_90", railTile, x, y, z);
+						break;
+					}
+					case VERY_LARGE_LEFT_SWITCH: {
+						modelLeftSwitchTurn.render("very_large_90", railTile, x, y, z);
+						break;
+					}
 					case MEDIUM_PARALLEL_SWITCH:
 					case MEDIUM_RIGHT_PARALLEL_SWITCH: {
 						modelRightSwitchTurn.render("medium_parallel", railTile, x, y, z);
@@ -307,7 +317,7 @@ public class RenderTCRail extends TileEntitySpecialRenderer {
 			if (left) modelLeftSwitchTurn.render("medium_parallel", railTile, x, y, z);
 			else modelRightSwitchTurn.render("medium_parallel", railTile, x, y, z);
 		} else if (n.contains("SWITCH")) {
-			String sw = size.equals("medium") ? "medium" : "large_90";   // (super_large/29x/32x/1x are turns only)
+			String sw = size.equals("medium") ? "medium" : size.equals("very_large") ? "very_large_90" : "large_90";   // (super_large/29x/32x/1x are turns only)
 			if (left) modelLeftSwitchTurn.render(sw, railTile, x, y, z);
 			else modelRightSwitchTurn.render(sw, railTile, x, y, z);
 		} else if (n.contains("TURN") || n.contains("CURVE")) {

@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Derailments and train wrecks (her ask 2026-10-08: "make trains derail ... wrecks ... as detailed as possible").
+ * Derailments and train wrecks (requested feature).
  *
  * What makes a train come off the rails:
  *  - taking a curve too fast: sideways acceleration v^2/r against the car's limit (lower for tall / sloshing tank cars).

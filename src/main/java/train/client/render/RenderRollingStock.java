@@ -30,11 +30,26 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 	private static final java.util.Set<Integer> LOG_ONCE = new java.util.HashSet<Integer>();
 	private static final java.util.Map<Integer, Float> LAST_ROT = new java.util.HashMap<Integer, Float>();
 	// ponytail: vertical lift for bogie locos so their body clears the rail (was ~1/4 buried).
-	private static final float BOGIE_LIFT = 0.85F;
+	private static final float BOGIE_LIFT = 0.85F;   // her in-game tuning 11-29 with an EMD F7 (0.99 floated)
 	// ponytail: TUNE KNOB. Freight/cargo wagons sit buried in the ground (their model
 	// origin is low and, unlike bogie locos, they got no lift). Raise the body to sit on
 	// the rail. Increase to raise, decrease to lower.
-	private static final float FREIGHT_LIFT = 0.6F;
+	private static final float FREIGHT_LIFT = 0.85F;   // #11: her in-game tuning 11-29 (0.6 sank every wagon into the rail)
+	/** #11: per-model height fixes measured in game against the 1.7.10 Community Edition (1/16 block steps).
+	 *  Empty unless a single model needs its own nudge. */
+	private static final java.util.Map<String, Float> MODEL_LIFT = new java.util.HashMap<>();
+	// (the Conrail hopper needs no extra lift once FREIGHT_LIFT is right)
+	/** #10 (+ her report 11-29): the synced yaw is only used while really turning. On straight track it is a degree or
+	 *  two off the rail (e.g. 178.5), which skewed wagons so one end's wheels hung outside the rail; within 6 degrees
+	 *  of the rail direction (either way round) the exact rail yaw is used. */
+	private static float curveYaw(float synced, float railYaw) {
+		float d = Math.abs(MathHelper.wrapDegrees(synced - railYaw));
+		return (d < 6.0F || d > 174.0F) ? railYaw : synced;
+	}
+	private static float modelLift(EntityRollingStock cart) {
+		Float f = MODEL_LIFT.get(cart.getClass().getSimpleName());
+		return f == null ? 0.0F : f;
+	}
 
 	// LIVE TUNING: reads ~/.config/dogpound/train-render.conf every ~1s (key=value floats)
 	// so rotation + lift can be dialed in without rebuilding. Keys: locoA locoB wagA wagB
@@ -249,11 +264,12 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 			// LIVE-SWITCHABLE rotation source (no rebuild needed to try each):
 			// locoSrc 0=rotationYaw 1=newYaw 2=serverRealRotation 3=rotationYawClientReal
 			float locoSrc;
-			switch ((int) conf("locoSrc", 4.0F)) {
+			switch ((int) conf("locoSrc", cart.rotSynced ? 6.0F : 4.0F)) {   // #10: smooth synced yaw (1 = default branch = newYaw) once it has arrived
 				case 0:  locoSrc = cart.rotationYaw;            break;
 				case 2:  locoSrc = cart.serverRealRotation;     break;
 				case 3:  locoSrc = cart.rotationYawClientReal;  break;
 				case 4:  locoSrc = railYaw;                     break;
+				case 6:  locoSrc = curveYaw(newYaw, railYaw);   break;   // smooth in curves, exact on straights
 				case 5:  locoSrc = cart.bogieLoco != null ? (float) Math.toDegrees(Math.atan2(cart.bogieLoco.posZ - cart.posZ, cart.bogieLoco.posX - cart.posX)) : cart.rotationYaw; break;
 				default: locoSrc = newYaw;                      break;
 			}
@@ -309,7 +325,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 					newYaw = cart.rotationYawClientReal;
 					cart.oldClientYaw = cart.rotationYawClientReal;
 				}
-				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : railYaw) + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
+				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : (cart.rotSynced ? curveYaw(newYaw + 90.0F, railYaw) : railYaw))   /* #10: smooth in curves, exact on straights */ + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
 				cart.setRenderYaw(yaw);
 				cart.setRenderPitch(pitch);
 			}
@@ -330,12 +346,12 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 			// ponytail: lift freight/cargo wagons out of the ground (they had no lift; bogie
 			// locos above get BOGIE_LIFT). Tune FREIGHT_LIFT.
 			if (cart instanceof Freight) {
-					GL11.glTranslatef(0.0F, conf("freightLift", FREIGHT_LIFT) + conf("lift_" + cart.getClass().getSimpleName(), 0.0F), 0.0F);
+					GL11.glTranslatef(0.0F, conf("freightLift", FREIGHT_LIFT) + conf("lift_" + cart.getClass().getSimpleName(), modelLift(cart)), 0.0F);
 				} else {
 					// Passenger/stock/caboose cars (IPassenger, extend EntityRollingStock, NOT
 					// Freight) had NO lift and sank into the rail. Live-tunable via wagonLift
 					// plus optional per-model lift_<ClassName>.
-					GL11.glTranslatef(0.0F, conf("wagonLift", 0.6F) + conf("lift_" + cart.getClass().getSimpleName(), 0.0F), 0.0F);
+					GL11.glTranslatef(0.0F, conf("wagonLift", FREIGHT_LIFT) + conf("lift_" + cart.getClass().getSimpleName(), modelLift(cart)), 0.0F);
 				}
 			if(renderYVect != null){
 				pitch = cart.anglePitchClient/60f;

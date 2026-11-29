@@ -100,3 +100,7 @@ invented here. Please keep their names attached to any use of this work (see Cre
 
 Bundled third-party dependency licenses (Forge, FML, Railcraft, CoFH/LGPLv3) are also included in the repo.
 If you are a Traincraft author and want this handled differently, please open an issue — it will be respected.
+
+## Credits
+
+Made with [Claude Code](https://claude.com/claude-code) and [Blockbench](https://www.blockbench.net).

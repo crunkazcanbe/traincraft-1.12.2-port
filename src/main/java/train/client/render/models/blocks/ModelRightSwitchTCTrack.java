@@ -19,6 +19,9 @@ public class ModelRightSwitchTCTrack extends ModelBase {
 	private static IModelCustom modelMediumRightParallelSwitchActive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_parallel_active.obj"));
 	private static IModelCustom modelLargeRightSwitchActive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_medium_active.obj"));
 	private static IModelCustom modelLargeRightSwitchInactive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_medium_inactive.obj"));
+	// 11x11 90-degree switch (issue #20): the model was never loaded or drawn, so the 6x6 one showed instead
+	private static IModelCustom modelVeryLargeRightSwitchActive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_very_large_active.obj"));
+	private static IModelCustom modelVeryLargeRightSwitchInactive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_very_large.obj"));
 
 	public ModelRightSwitchTCTrack() {
 	}
@@ -99,14 +102,21 @@ public class ModelRightSwitchTCTrack extends ModelBase {
 				GL11.glRotatef(180, 0, 1, 0);
 			}
 		}
+		if(type.equals("very_large_90")){ // same transform as 1.7.10: facing 3:-90, 1:90, 2:0, 0:180, then (-0.5,0,0.5)
+			int f = tcRail.getFacing();
+			GL11.glRotatef(f == 3 ? -90 : f == 1 ? 90 : f == 2 ? 0 : 180, 0, 1, 0);
+			GL11.glTranslatef(-0.5f, 0.0f, 0.5f);
+		}
 		if(tcRail.getSwitchState()){
 			if(type.equals("medium")){this.renderMediumActive();}
 			else if(type.equals("medium_parallel")){this.renderMediumParallelActive();}
 			else if(type.equals("large_90")){this.renderLarge90Active();}
+			else if(type.equals("very_large_90")){modelVeryLargeRightSwitchActive.renderAll();}
 		} else {
 			if(type.equals("medium")){this.renderMediumInactive();}
 			else if(type.equals("medium_parallel")){this.renderMediumParallelInactive();}
 			else if(type.equals("large_90")){this.renderLarge90Inactive();}
+			else if(type.equals("very_large_90")){modelVeryLargeRightSwitchInactive.renderAll();}
 		}
 		//if(type.equals("large"))this.renderLarge();
 

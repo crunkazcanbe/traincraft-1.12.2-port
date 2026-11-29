@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.5.2-1.12.2 - 2026-11-29
+
+Bug-fix release from player reports — thank you for the detailed screenshots and the 1.7.10 comparisons!
+
+- **Rolling stock and locomotives no longer sink into the track** (#11): every wagon and loco was drawn too low (wheels inside the rails). Heights were re-tuned in game, side by side with the 1.7.10 Community Edition — wagons and locos now sit with their wheels on the rails. This also fixes the blue Conrail "Hopper Wagon (US)" from the report.
+- **Switches now work in every direction** (#13): powered switches only ever worked for one facing (the code read the block's metadata, which 1.12 always reports as 0). Every facing and both left/right variants now send trains down the branch when powered, and straight through when not — tested in game with switches facing east and north, powered and unpowered.
+- **11x11 90° switches draw their own model** (#20): they showed the smaller 6x6 switch model and loose pieces. They now use the large switch model, lined up with the track they actually lay, and trains coming in from the curved end reset them properly.
+- **Trains turn smoothly through curves** (#10): the body used to snap in 90° steps per track piece. It now follows the real direction of travel, like in 1.7.10, while staying exactly in line with the rails on straight track (no more slightly crooked wagons), and freshly placed trains start out facing the right way.
+
 All notable changes to this port. Versions match the upstream Traincraft version plus a
 port suffix (`-alphaN` for the early test builds).
 

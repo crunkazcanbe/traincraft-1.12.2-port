@@ -102,6 +102,9 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	private float rollingServerPitch;
 	public double rotationYawClient;
 	public float rotationYawClientReal;
+	/** #10: true once the server's real yaw (PacketRollingStockRotation) reached this client; until then the
+	 *  renderer falls back to the rail-facing yaw (which snaps 90 degrees per track piece) */
+	public boolean rotSynced;
 	private boolean rotTraceLogged; // TC-ROT-TRACE: one-shot diagnostic flag, remove with the trace
 	public float anglePitchClient;
 	public float serverRealRotation;
@@ -1351,7 +1354,14 @@ public abstract class EntityRollingStock extends AbstractTrains {
 				&& (tile.getType().equals(TrackTypes.MEDIUM_RIGHT_TURN.getLabel())
 						|| tile.getType().equals(TrackTypes.MEDIUM_LEFT_TURN.getLabel())
 						|| tile.getType().equals(TrackTypes.LARGE_LEFT_TURN.getLabel())
-						|| tile.getType().equals(TrackTypes.LARGE_RIGHT_TURN.getLabel()))
+						|| tile.getType().equals(TrackTypes.LARGE_RIGHT_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.VERY_LARGE_LEFT_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.VERY_LARGE_RIGHT_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.MEDIUM_LEFT_45DEGREE_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.MEDIUM_RIGHT_45DEGREE_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.EMBEDDED_MEDIUM_LEFT_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.EMBEDDED_MEDIUM_RIGHT_TURN.getLabel())
+						|| tile.getType().equals(TrackTypes.EMBEDDED_LARGE_LEFT_TURN.getLabel()))
 				&& tile.canTypeBeModifiedBySwitch) {
 
 

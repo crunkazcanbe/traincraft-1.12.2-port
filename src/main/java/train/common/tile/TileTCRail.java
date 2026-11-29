@@ -465,7 +465,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 		if (tileEntity.getType() != null && (tileEntity.getType().contains("SWITCH"))) {
 			if (tileEntity.getSwitchState()) {
 				tileEntity.setSwitchState(false, false);
-				if (tileEntity.getBlockMetadata() == 2) {
+				if (((TileTCRail) tileEntity).getFacing() == 2) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k - 1));
 					if (te1 != null) {
 						((TileTCRail) te1).setType(ItemTCRail.TrackTypes.SMALL_STRAIGHT.getLabel());
@@ -491,7 +491,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 						}
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 0) {
+				if (((TileTCRail) tileEntity).getFacing() == 0) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k + 1));
 					if (te1 instanceof TileTCRail) {
 						((TileTCRail) te1).setType(ItemTCRail.TrackTypes.SMALL_STRAIGHT.getLabel());
@@ -517,7 +517,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 						}
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 1) {
+				if (((TileTCRail) tileEntity).getFacing() == 1) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i - 1, j, k));
 					if (te1 != null) {
 						((TileTCRail) te1).setType(ItemTCRail.TrackTypes.SMALL_STRAIGHT.getLabel());
@@ -543,7 +543,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 						}
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 3) {
+				if (((TileTCRail) tileEntity).getFacing() == 3) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i + 1, j, k));
 					if (te1 != null) {
 						((TileTCRail) te1).setType(ItemTCRail.TrackTypes.SMALL_STRAIGHT.getLabel());
@@ -572,7 +572,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 			}
 			else if (!tileEntity.getSwitchState()) {
 				tileEntity.setSwitchState(true, false);
-				if (tileEntity.getBlockMetadata() == 2) {
+				if (((TileTCRail) tileEntity).getFacing() == 2) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k - 1));
 
 					if (te1 != null) {
@@ -672,7 +672,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 0) {
+				if (((TileTCRail) tileEntity).getFacing() == 0) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k + 1));
 					if (te1 != null) {
 						if (tileEntity.getType().equals(ItemTCRail.TrackTypes.MEDIUM_LEFT_SWITCH.getLabel())) {
@@ -771,7 +771,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 1) {
+				if (((TileTCRail) tileEntity).getFacing() == 1) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i - 1, j, k));
 					if (te1 != null) {
 						if (tileEntity.getType().equals(ItemTCRail.TrackTypes.MEDIUM_LEFT_SWITCH.getLabel())) {
@@ -869,7 +869,7 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 
 					}
 				}
-				if (tileEntity.getBlockMetadata() == 3) {
+				if (((TileTCRail) tileEntity).getFacing() == 3) {
 					TileEntity te1 = world.getTileEntity(new net.minecraft.util.math.BlockPos(i + 1, j, k));
 					if (te1 != null) {
 						if (tileEntity.getType().equals(ItemTCRail.TrackTypes.MEDIUM_LEFT_SWITCH.getLabel())) {
