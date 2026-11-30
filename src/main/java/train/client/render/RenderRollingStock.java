@@ -44,7 +44,9 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 	 *  of the rail direction (either way round) the exact rail yaw is used. */
 	private static float curveYaw(float synced, float railYaw) {
 		float d = Math.abs(MathHelper.wrapDegrees(synced - railYaw));
-		return (d < 6.0F || d > 174.0F) ? railYaw : synced;
+		if (d < 6.0F) return railYaw;
+		if (d > 174.0F) return railYaw + 180.0F;   // #21: running against the rail's own direction - keep facing that way
+		return synced;
 	}
 	private static float modelLift(EntityRollingStock cart) {
 		Float f = MODEL_LIFT.get(cart.getClass().getSimpleName());

@@ -953,11 +953,13 @@ public abstract class EntityRollingStock extends AbstractTrains {
 
 			serverRealRotation = MathHelper.wrapDegrees((TraincraftUtil.atan2degreesf((float) (bogieLoco.posZ - this.posZ), (float) (bogieLoco.posX - this.posX))) - 90F);
 
-			anglePitch = (float) Math.atan(((bogieLoco.posY - posY)) /
-					(float) Math.sqrt(((bogieLoco.posX - posX) * (bogieLoco.posX - posX)) +
-							((bogieLoco.posZ - posZ) * (bogieLoco.posZ - posZ))));//1.043749988079071
-			serverRealPitch = anglePitch +(float)
-							((bogieLoco.posZ - posZ) * (bogieLoco.posZ - posZ));//1.043749988079071
+			// #14: atan2 (bogies at nearly the same spot = 0, not 90 deg) and the real slope only. The old line
+			// added (dz)^2 to the pitch, so on flat track it swung with heading/curves and tan() in the rider
+			// seat threw the rider below y=-64 for a tick (void damage 'outOfWorld' 4.0 while riding).
+			anglePitch = (float) Math.atan2(bogieLoco.posY - posY,
+					Math.sqrt(((bogieLoco.posX - posX) * (bogieLoco.posX - posX)) +
+							((bogieLoco.posZ - posZ) * (bogieLoco.posZ - posZ))));
+			serverRealPitch = anglePitch;
 		}
 		else {
 			float rotation = rotationYaw;

@@ -119,7 +119,11 @@ public class TraincraftUtil{
         double dz = -dist * s + side * c;
 
         // Vertical: mount offset + tunable up, plus rise along inclines (pitch).
-        float pitchRads = (transport.side.isServer() ? transport.serverRealPitch * 60F : transport.anglePitchClient) * radian;
+        float pitchDeg = transport.side.isServer() ? transport.serverRealPitch * 60F : transport.anglePitchClient;
+        // #14: track is never steeper than this; also stops a bad value (NaN / ~90 deg) sending the rider to the void
+        if (Float.isNaN(pitchDeg)) pitchDeg = 0F;
+        pitchDeg = Math.max(-45F, Math.min(45F, pitchDeg));
+        float pitchRads = pitchDeg * radian;
         double y = transport.posY + transport.getMountedYOffset() + rider.getYOffset() + up
                  + (Math.tan(pitchRads) * dist);
         rider.setPosition(transport.posX + dx, y, transport.posZ + dz);

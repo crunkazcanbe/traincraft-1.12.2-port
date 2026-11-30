@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.5.3-1.12.2 - 2026-11-29
+
+Bug fixes from player reports:
+
+- **#14 Health loss while riding**: the rider's seat used a pitch value that had a stray distance term added, so on curves/headings it could swing to near 90 degrees and push the rider below the world for one tick (`outOfWorld` void damage). The pitch is now the real slope angle, and the seat's slope lift is capped at 45 degrees.
+- **#21 Locomotive faces backwards**: on straight track laid in the opposite direction to the way the train faces, the "snap to the rail" step turned the train 180 degrees. It now keeps the train's own facing.
+- **#22 45-degree turns drawn sideways**: the 45-degree turn models were drawn a quarter turn off. The rotation table is fixed for every shape that uses it (45-degree turns, parallel curves, curved slopes) and checked in all four directions.
+
 ## 4.5.2-1.12.2 - 2026-11-29
 
 Bug-fix release from player reports — thank you for the detailed screenshots and the 1.7.10 comparisons!
