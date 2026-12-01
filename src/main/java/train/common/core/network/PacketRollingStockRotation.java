@@ -68,7 +68,7 @@ public class PacketRollingStockRotation implements IMessage {
 					EntityRollingStock rollingStock = (EntityRollingStock) entity;
 					rollingStock.rotationYawClient = message.rotationYawServer;
 					rollingStock.rotationYawClientReal = message.realRotation;
-					if (!rollingStock.rotSynced) rollingStock.oldClientYaw = message.realRotation;   // first update: start already facing that way
+					if (!rollingStock.rotSynced || rollingStock.ticksExisted < 8) rollingStock.oldClientYaw = message.realRotation;   // first update: start already facing that way
 					// (the renderer eases oldClientYaw toward the real yaw for curves; from 0 that showed a slow skewed turn right after placing/loading)
 					rollingStock.rotSynced = true;   // #10: the real (smooth) yaw has arrived - render from it
 					rollingStock.anglePitchClient = message.anglePitch;

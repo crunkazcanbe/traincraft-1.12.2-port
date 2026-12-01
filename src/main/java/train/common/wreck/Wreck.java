@@ -227,6 +227,8 @@ public final class Wreck {
     /** two uncoupled trains touched. Returns true when that wrecked them (the caller skips its gentle push). */
     public static boolean onCollision(EntityRollingStock a, EntityRollingStock b) {
         if (!ConfigHandler.WRECK_ENABLED || a.world.isRemote) return false;
+        // never "collide" with yourself (seen in test: "Mogul collided with Mogul" right after a reload)
+        if (a == b || (a.getUniqueTrainID() != -1 && a.getUniqueTrainID() == b.getUniqueTrainID())) return false;
         if (a.cartLinked1 == b || a.cartLinked2 == b || b.cartLinked1 == a || b.cartLinked2 == a) return false;
         if (a.train != null && a.train == b.train) return false;
         double nx = b.posX - a.posX, nz = b.posZ - a.posZ, d = Math.sqrt(nx * nx + nz * nz);

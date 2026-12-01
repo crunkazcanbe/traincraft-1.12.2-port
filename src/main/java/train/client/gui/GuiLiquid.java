@@ -160,7 +160,7 @@ public class GuiLiquid extends GuiContainer {
 	@Override
 	protected void drawGuiContainerBackgroundLayer(float f, int t, int g) {
 		fontRenderer.drawStringWithShadow("UUID: " + liquid.getPersistentUUID() + " - Entity UUID" + liquid.getUniqueID().toString(),1,0,0xFFFFFF);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+		net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		mc.renderEngine.bindTexture(new ResourceLocation(Info.resourceLocation,Info.guiPrefix + "gui_liquid.png"));
 		int j = (width - xSize) / 2;
 		int k = (height - ySize) / 2;
@@ -169,8 +169,14 @@ public class GuiLiquid extends GuiContainer {
 
 		int l = (liquid.getAmount() * 50) / liquid.getCapacity();
 
-		Fluid theLiquid = liquid.getLiquidName() != null && !liquid.getLiquidName().isEmpty()
-				? FluidRegistry.getFluid(liquid.getLiquidName()) : null;
+		// slot 22 holds the fluid's UNLOCALIZED name (fluid.tile.water), which FluidRegistry.getFluid()
+		// never finds -> the gauge stayed empty. Resolve it by the synced fluid id instead.
+		Fluid theLiquid = null;
+		if (liquid.getAmount() > 0) {
+			for (java.util.Map.Entry<Fluid, Integer> e : FluidRegistry.getRegisteredFluidIDs().entrySet()) {
+				if (e.getValue() == liquid.getLiquidItemID()) { theLiquid = e.getKey(); break; }
+			}
+		}
 		/** Don't render anything if the cart is empty */
 		if (theLiquid != null) {
 			net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = FluidRenderHelper.getFluidTexture(theLiquid, false);

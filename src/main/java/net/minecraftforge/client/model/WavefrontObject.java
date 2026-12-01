@@ -44,6 +44,7 @@ public class WavefrontObject implements IModelCustom {
     private static class Group {
         final String name;
         final List<Face> faces = new ArrayList<Face>();
+        int displayList = 0;   // #24: compiled once, replayed every frame
         Group(String name) { this.name = name; }
     }
 
@@ -162,7 +163,24 @@ public class WavefrontObject implements IModelCustom {
         }
     }
 
+    /**
+     * #24: a 29x29 curve is thousands of faces; sending each one with glBegin/glVertex every frame
+     * (and recomputing its normal) is what dropped the FPS near big curves. Compile each group into
+     * a display list the first time it is drawn and just replay it afterwards.
+     */
     private void renderGroup(Group g) {
+        if (g.displayList == 0) {
+            int list = GL11.glGenLists(1);
+            if (list == 0) { drawGroup(g); return; }
+            GL11.glNewList(list, GL11.GL_COMPILE);
+            drawGroup(g);
+            GL11.glEndList();
+            g.displayList = list;
+        }
+        GL11.glCallList(g.displayList);
+    }
+
+    private void drawGroup(Group g) {
         for (Face face : g.faces) {
             int n = face.v.length;
             GL11.glBegin(n == 3 ? GL11.GL_TRIANGLES : (n == 4 ? GL11.GL_QUADS : GL11.GL_POLYGON));

@@ -653,9 +653,13 @@ public class EntityBogie extends EntityMinecart {
 
 		setPosition(p_corr_x, posY + yOffset, p_corr_z);
 
-		this.move(net.minecraft.entity.MoverType.SELF, motionX= Math.copySign(vx2, cx + ((px2_cx/p2_c_norm) * r) - posX),
-				0.0D,
-				motionZ=Math.copySign(vz2, cz + ((pz2_cz/p2_c_norm) * r) - posZ));
+		// #27: same tangent-direction fix as EntityRollingStock.moveOnTC90TurnRail (per-axis copySign
+		// could mirror one axis for a tick).
+		if (vx2 * motionX + vz2 * motionZ < 0) {
+			vx2 = -vx2;
+			vz2 = -vz2;
+		}
+		this.move(net.minecraft.entity.MoverType.SELF, motionX = vx2, 0.0D, motionZ = vz2);
 	}
 	private boolean shouldIgnoreSwitch(TileTCRail tile, int i, int j, int k, int meta) {
 		if (tile != null

@@ -495,7 +495,7 @@ public class GuiRecipeBook extends GuiScreen {
 			this.drawTexturedModalRect(var5 - 55, var6 - 15, 0, 0, 256, 256);
 		}
 
-		pageIndic = String.format(I18n.format("book.pageIndicator"), new Object[] {this.currPage + 1, this.bookTotalPages});
+		pageIndic = I18n.format("book.pageIndicator", this.currPage + 1, this.bookTotalPages);
 
 		var9 = this.fontRenderer.getStringWidth(pageIndic);
 		if (this.currPage > 0) {

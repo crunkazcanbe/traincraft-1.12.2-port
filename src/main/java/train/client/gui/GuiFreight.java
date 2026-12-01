@@ -143,7 +143,7 @@ public class GuiFreight extends GuiContainer {
 	@Override
 	protected void drawGuiContainerBackgroundLayer(float f, int t, int g) {
 		fontRenderer.drawStringWithShadow("UUID: " + freight.getPersistentUUID() + " - Entity UUID" + freight.getUniqueID().toString(),1,0,0xFFFFFF);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+		net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		mc.renderEngine.bindTexture(new ResourceLocation(Info.resourceLocation, Info.guiPrefix + "container.png"));
 		int j = (width - xSize) / 2;
 		int k = (height - ySize) / 2;

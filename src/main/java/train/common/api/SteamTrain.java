@@ -74,7 +74,9 @@ public abstract class SteamTrain extends Locomotive {
 		}
 		if (theTank != null && theTank.getFluid() != null) {
 			this.dataWatcher.updateObject(23, theTank.getFluid().amount);
-			this.dataWatcher.updateObject(4, 0);
+			// the GUI only draws the water gauge when this id matches water (it was always 0 -> no gauge)
+			Integer flId = net.minecraftforge.fluids.FluidRegistry.getRegisteredFluidIDs().get(theTank.getFluid().getFluid());
+			this.dataWatcher.updateObject(4, flId != null ? flId : 0);
 		}
 
 		if (theTank != null && theTank.getFluid() != null && getIsFuelled()) {

@@ -102,6 +102,8 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	private float rollingServerPitch;
 	public double rotationYawClient;
 	public float rotationYawClientReal;
+	/** #25: the yaw RenderRollingStock last turned this loco's model by; the client seat uses it. */
+	public float seatYaw = Float.NaN;
 	/** #10: true once the server's real yaw (PacketRollingStockRotation) reached this client; until then the
 	 *  renderer falls back to the rail-facing yaw (which snaps 90 degrees per track piece) */
 	public boolean rotSynced;
@@ -295,17 +297,14 @@ public abstract class EntityRollingStock extends AbstractTrains {
 
 	@Override
 	public double getMountedYOffset() {
-		// ponytail: bogie locos render lifted by RenderRollingStock.BOGIE_LIFT (0.85). The seat must
-		// rise with them or riders sit ~1 block low (in the ground). Folding it in here fixes the base
-		// seat AND every subclass updatePassenger that calls getMountedYOffset(), in one place.
-		return mountedOffset + (this.bogieLoco != null ? SEAT_LIFT : 0.0D);
+		// Seat height correction for bogie locos, applied here so every subclass seat that uses
+		// getMountedYOffset() gets it. Live-tunable as seatLift in train-render.conf.
+		return mountedOffset + (this.bogieLoco != null ? seatConf("seatLift", (float) SEAT_LIFT) : 0.0D);
 	}
 
-	// ponytail: mounting worked on the original port; the BOGIE_LIFT render change lifted the
-	// train's VISUAL but not the seat, so riders sat at the old low entity spot (on the ground
-	// under the train). Match the render lift here for bogie locos so the seat rises with it.
-	// Keep in sync with RenderRollingStock.BOGIE_LIFT. Tune if seat sits high/low.
-	private static final double SEAT_LIFT = 0.85D;
+	// #25: tuned in game (TC Test, 4.5.4) so the driver sits on the cab floor of a Mogul and in the
+	// cab window of an EMD F7 instead of on the roof (0.85 put every driver on top of the cab).
+	private static final double SEAT_LIFT = -0.25D;
 	// LIVE-TUNABLE seat position. Reads ~/.config/dogpound/train-render.conf (same file the
 	// renderer uses). seatFwd = blocks toward the cab along the rail, seatSide = sideways nudge.
 	// Rotated by the rail facing (TileTCRail.getFacing()*90) so the rider lands in the cab on
@@ -352,7 +351,55 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		// stock like the CF7) goes through TraincraftUtil.updateRider, which seats with the SAME
 		// renderer-matched rotation on every track direction. 0/0 here = position comes purely from
 		// train-render.conf (seatFwd_/seatSide_/seatUp_<ClassName>).
-		TraincraftUtil.updateRider(this, 0.0D, 0.0D);
+		double[] seat = SEATS.get(this.getClass().getSimpleName());
+		TraincraftUtil.updateRider(this, seat != null ? seat[0] : 0.0D, seat != null ? seat[1] : 0.0D);
+	}
+
+	/**
+	 * #25: cab position (blocks toward the cab, height) for stock that has no seat code of its own,
+	 * taken from each model's original Traincraft updateRiderPosition(). The 4.5.x port dropped
+	 * these, so every one of them sat at the entity origin = the rear end of the model.
+	 */
+	private static final java.util.Map<String, double[]> SEATS = new java.util.HashMap<String, double[]>();
+	static {
+		SEATS.put("EntityBUnitEMDF3", new double[] {2.3, 0.65});
+		SEATS.put("EntityLocoDiesel44TonSwitcher", new double[] {1.2, 0.4});
+		SEATS.put("EntityLocoDieselCD742", new double[] {0.4, -0.1});
+		SEATS.put("EntityLocoDieselDD35A", new double[] {4.9, 0.4});
+		SEATS.put("EntityLocoDieselDeltic", new double[] {4.5, 0.6});
+		SEATS.put("EntityLocoDieselGP7Red", new double[] {1.3, 0.3});
+		SEATS.put("EntityLocoElectricBR185", new double[] {4.5, 0.2});
+		SEATS.put("EntityLocoElectricClass85", new double[] {4.75, 0.35});
+		SEATS.put("EntityLocoElectricHighSpeedZeroED", new double[] {2.3, 0.43});
+		SEATS.put("EntityLocoElectricICE1", new double[] {4.375, 0.125});
+		SEATS.put("EntityLocoElectricTramNY", new double[] {1.5, 0.2});
+		SEATS.put("EntityLocoElectricVL10", new double[] {2.1, 0.2});
+		SEATS.put("EntityLocoSteamAdler", new double[] {-0.1, 0.15});
+		SEATS.put("EntityLocoSteamAlcoSC4", new double[] {-0.2, 0.3});
+		SEATS.put("EntityLocoSteamBR80_DB", new double[] {-0.1, 0.35});
+		SEATS.put("EntityLocoSteamC41", new double[] {-0.2, 0.3});
+		SEATS.put("EntityLocoSteamC41T", new double[] {-0.2, 0.3});
+		SEATS.put("EntityLocoSteamC41_080", new double[] {-0.2, 0.3});
+		SEATS.put("EntityLocoSteamC62Class", new double[] {0.0, 0.45});
+		SEATS.put("EntityLocoSteamCoranationClass", new double[] {-0.15, 0.55});
+		SEATS.put("EntityLocoSteamD51", new double[] {0.0, 0.45});
+		SEATS.put("EntityLocoSteamD51Long", new double[] {0.0, 0.45});
+		SEATS.put("EntityLocoSteamHallClass", new double[] {0.0, 0.325});
+		SEATS.put("EntityLocoSteamKingClass", new double[] {0.0, 0.325});
+		SEATS.put("EntityLocoSteamMILWClassA", new double[] {0.0, 0.0});
+		SEATS.put("EntityLocoSteamMallardA4", new double[] {0.0, 0.6});
+		SEATS.put("EntityLocoSteamSnowPlow", new double[] {0.7, 0.3});
+		SEATS.put("EntityLocoSteamSouthern1102", new double[] {-0.2, 0.3});
+		SEATS.put("EntityLocoSteamUSATCUK", new double[] {-0.2, 0.0});
+		SEATS.put("EntityLocoSteamUSATCUS", new double[] {-0.2, 0.0});
+		SEATS.put("EntityPassengerBlue", new double[] {0.0, 0.0});
+		SEATS.put("EntityPassengerDenverRioGrande", new double[] {0.0, 0.2});
+		SEATS.put("EntityPassengerDenverRioGrandeCombo", new double[] {0.0, 0.2});
+		SEATS.put("EntityPassengerICE_1class", new double[] {0.0, 0.2});
+		SEATS.put("EntityPassengerICE_2class", new double[] {0.0, 0.2});
+		SEATS.put("EntityPassengerICE_Restaurant", new double[] {0.0, -0.1});
+		SEATS.put("EntityPassengerMILWDiner", new double[] {0.0, 0.2});
+		SEATS.put("EntityPassenger_1class_DB", new double[] {0.0, 0.2});
 	}
 
 	public void setMountedYOffset(double offset) {
@@ -720,7 +767,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 					this.bogieShift = this.trainSpec.getBogieLocoPosition();
 					this.bogieLoco = new EntityBogie(world,
 							(posX - Math.cos(this.serverRealRotation * TraincraftUtil.radian) * this.bogieShift),
-							posY + ((Math.tan(this.renderPitch * TraincraftUtil.radian) * -this.bogieShift) + getMountedYOffset()),
+							posY + ((Math.tan(this.renderPitch * TraincraftUtil.radian) * -this.bogieShift) + mountedOffset + 0.85D),   // spawn height as before #25 lowered the seat (getMountedYOffset)
 							(posZ - Math.sin(this.serverRealRotation * TraincraftUtil.radian) * this.bogieShift), this, this.uniqueID, 0, this.bogieShift);
 
 					//if(!world.isRemote)System.out.println("ID: "+this.getID());
@@ -1534,13 +1581,14 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		double vx2 = -(cpz / cp_norm) * norm;//-v
 		double vz2 = (cpx / cp_norm) * norm;//u
 
-		double px2_cx = (posX + motionX * 2) - cx;
-		double pz2_cz = (posZ + motionZ * 2) - cz;
-
-		norm = Math.sqrt((px2_cx * px2_cx) + (pz2_cz * pz2_cz));
-
-		vx2 = Math.copySign(vx2, (cx + ((px2_cx / norm) * r)) - posX);
-		vz2 = Math.copySign(vz2, (cz + ((pz2_cz / norm) * r)) - posZ);
+		// #27: pick the tangent direction that points the way the car is going (dot product with its
+		// motion). The old code chose the sign of X and Z separately, so wherever one of them was
+		// near zero (and the coupler spring nudged the motion) it could pick the mirrored direction
+		// for a tick: the car stepped off the arc and was snapped back = wagons wiggling on curves.
+		if (vx2 * motionX + vz2 * motionZ < 0) {
+			vx2 = -vx2;
+			vz2 = -vz2;
+		}
 
 		setPosition(cx + ((cpx / cp_norm) * r), posY + yOffset-this.ySize, cz + ((cpz / cp_norm) * r));
 

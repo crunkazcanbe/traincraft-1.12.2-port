@@ -1,5 +1,25 @@
 # Changelog
 
+## 4.5.4-1.12.2 - 2026-12-01
+
+Bug fixes from player reports. Every fix was checked in game, with before and after screenshots.
+
+- **#29 Train Workbench wouldn't open**: right-clicking played the arm swing but no GUI appeared. When no recipe matched, the workbench's crafting check returned `null`, and 1.12 inventories don't accept `null`, so opening the container crashed on the server. It now returns an empty stack. Recipe matching also treats 1.12's empty slots as empty, so workbench recipes craft again (tested with the guide book recipe).
+- **#28 Guide book text was white**: the book's page-turn arrows set the GL colour directly, bypassing Minecraft's colour cache. The page text that followed was then drawn white instead of black. All Traincraft GUIs now set colours through `GlStateManager`. The "Format error:" in front of the page number is fixed as well.
+- **#26 Track acted as a wall/support block**: track blocks reported solid faces, so torches, redstone torches, levers, buttons and redstone could be placed on them, and fences and walls connected to them. Track now has no solid faces, like vanilla rails and 1.7.10.
+- **#25 Seating**:
+  - Drivers sat on the cab roof, and on many locos behind the loco: the cab offset was applied in the wrong direction.
+  - 38 models had lost their original cab position.
+  - A slope term built from a noisy pitch value bounced the rider up and down.
+  - Now the driver sits in the cab, in line with the way the model is drawn. Tested on the Mogul (steam), EMD F7 (diesel) and BR 185 (electric), and the rider's height stayed constant while driving.
+- **#24 FPS drop near big curves**: track models (OBJ) were sent to the GPU face by face every frame. They're now compiled once into display lists. With six 29x29 curves in view, FPS went from 58 to the 120 FPS cap in the test world. Big pieces (curves, switches, slopes) are also drawn even when their first block is off screen. Before, a 29x29 curve could disappear with a train running on it.
+- **#23 Fluid gauges didn't fill**: steam locos never sent their fluid type to the client, and tank cars looked the fluid up by the wrong name. The tooltip text was right, but the gauge stayed empty. Both gauges now fill as you add water or fuel.
+- **#27 Wagons twitching on curves and switches**: wagons took their direction from each tick's movement on the server, which jumped 10-20 degrees from tick to tick on curves. On top of that, they snapped to the rail's direction at the start and end of every curve and switch. On curves, wagons now face along the curve at their actual position. Snapping to the rail only happens on straight track. Movement through curves also picks the curve direction by the direction of travel, so a wagon never steps off the curve for a tick.
+- **Locos flipping round after placing**: a newly placed loco could show backwards or sideways for a moment before turning round. It's now hidden for those first few ticks until the server's real heading arrives.
+- **Wrecks**: rolling stock can no longer "collide" with itself (or with a duplicate copy of itself after a crash/reload) and derail.
+
+#19 (water into tenders crash) is still open, waiting for a crash report.
+
 ## 4.5.3-1.12.2 - 2026-11-29
 
 Bug fixes from player reports:

@@ -86,6 +86,26 @@ public class BlockTCRailGag extends Block {
 		return true;
 	}
 
+	/**
+	 * Track is not a wall or a floor for other blocks: torches, levers, buttons, fences, walls,
+	 * panes and redstone must not attach to or connect with it (as in 1.7.10). Block's default
+	 * is SOLID on every face, which is what made them stick to the rails.
+	 */
+	@Override
+	public net.minecraft.block.state.BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+		return net.minecraft.block.state.BlockFaceShape.UNDEFINED;
+	}
+
+	@Override
+	public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+		return false;
+	}
+
+	@Override
+	public boolean canPlaceTorchOnTop(IBlockState state, IBlockAccess world, BlockPos pos) {
+		return false;
+	}
+
 	@Override
 	public boolean isFullCube(IBlockState state) {
 		return false;

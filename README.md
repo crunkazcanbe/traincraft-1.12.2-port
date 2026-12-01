@@ -7,7 +7,7 @@ before adding it.
 
 ## Download
 
-**Latest:** [v4.4.3-1.12.2](https://github.com/crunkazcanbe/traincraft-1.12.2-port/releases/latest)
+**Latest:** [v4.5.4-1.12.2](https://github.com/crunkazcanbe/traincraft-1.12.2-port/releases/latest)
 — see [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 Requires **Minecraft 1.12.2** with Forge or Cleanroom. Please report anything broken via Issues

@@ -42,7 +42,11 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 	/** #10 (+ her report 11-29): the synced yaw is only used while really turning. On straight track it is a degree or
 	 *  two off the rail (e.g. 178.5), which skewed wagons so one end's wheels hung outside the rail; within 6 degrees
 	 *  of the rail direction (either way round) the exact rail yaw is used. */
-	private static float curveYaw(float synced, float railYaw) {
+	private static float curveYaw(float synced, float railYaw, boolean straight) {
+		// #27: only straight track has one exact heading. On curves/switches railYaw is just the
+		// piece's placement facing, so snapping to it whenever the car came within 6 degrees made
+		// it jump at the start and end of every curve and switch ("twitch").
+		if (!straight) return synced;
 		float d = Math.abs(MathHelper.wrapDegrees(synced - railYaw));
 		if (d < 6.0F) return railYaw;
 		if (d > 174.0F) return railYaw + 180.0F;   // #21: running against the rail's own direction - keep facing that way
@@ -97,6 +101,13 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 	 * Renders the Minecart.
 	 */
 	public static void renderTheMinecart(EntityRollingStock cart, double x, double y, double z, float yaw, float time) {
+		// Until the server's first rotation update arrives (every 3 ticks) the client only knows the
+		// rail's placement facing, which can be 180 degrees off the way the train was placed: a new
+		// loco showed up facing backwards for a moment and then flipped round. Wait for it (capped,
+		// so a car that never gets an update - e.g. a wreck - still draws).
+		// The first updates right after placing can still be the placement guess (the server settles
+		// the real heading from the front bogie a tick or two later), so also skip the first 8 ticks.
+		if (cart.ticksExisted < 8 || (!cart.rotSynced && cart.ticksExisted < 20)) return;
 		GL11.glPushMatrix();
 		long var10 = cart.getEntityId() * 493286711L;
 		var10 = var10 * var10 * 4392167121L + var10 * 98761L;
@@ -195,6 +206,8 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		// differs between N-S (0/180) and E-W (90/270). Client-safe; falls back to rotationYaw.
 		float railYaw = cart.rotationYaw;
 		String railDbg = "norail";
+		boolean railStraight = false;
+		train.common.tile.TileTCRail curveTile = null;   // #27: the curve piece under the car, for its exact tangent
 		try {
 			net.minecraft.tileentity.TileEntity rte = cart.world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k));
 			if (!(rte instanceof train.common.tile.TileTCRail || rte instanceof train.common.tile.TileTCRailGag)) rte = cart.world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j - 1, k));
@@ -207,7 +220,14 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 				rte = cart.world.getTileEntity(new net.minecraft.util.math.BlockPos(gag.originX, gag.originY, gag.originZ));
 			}
 			if (rte instanceof train.common.tile.TileTCRail) {
+				// (curves are one origin tile + filler gags; the origin holds the curve's centre/radius)
+				if (((train.common.tile.TileTCRail) rte).r > 0 && train.common.items.ItemTCRail.isTCTurnTrack((train.common.tile.TileTCRail) rte)) {
+					curveTile = (train.common.tile.TileTCRail) rte;
+				}
 				int f = ((train.common.tile.TileTCRail) rte).getFacing();
+				train.common.items.ItemTCRail.TrackTypes tt = ((train.common.tile.TileTCRail) rte).getTrackType();
+				railStraight = tt != null && (tt.getType() == train.common.items.TCRailTypes.STRAIGHT
+						|| tt.getType() == train.common.items.TCRailTypes.SLOPE || tt.getType() == train.common.items.TCRailTypes.CROSSING);
 				railYaw = f * 90.0F;
 				// A straight piece placed from the other end reports the opposite facing (0 vs 2),
 				// which spun the train nose-for-tail on every such piece. Only the track's AXIS
@@ -271,7 +291,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 				case 2:  locoSrc = cart.serverRealRotation;     break;
 				case 3:  locoSrc = cart.rotationYawClientReal;  break;
 				case 4:  locoSrc = railYaw;                     break;
-				case 6:  locoSrc = curveYaw(newYaw, railYaw);   break;   // smooth in curves, exact on straights
+				case 6:  locoSrc = curveYaw(newYaw, railYaw, railStraight);   break;   // smooth in curves, exact on straights
 				case 5:  locoSrc = cart.bogieLoco != null ? (float) Math.toDegrees(Math.atan2(cart.bogieLoco.posZ - cart.posZ, cart.bogieLoco.posX - cart.posX)) : cart.rotationYaw; break;
 				default: locoSrc = newYaw;                      break;
 			}
@@ -280,6 +300,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 			// live-tunable offset keyed by class name, e.g. off_EntityLocoDieselBapCF7round=90.
 			// CF7round's model is authored 90 off from the CF7 model, so bake that as its
 			// default correction (still overridable live via off_<class> in the conf file).
+			cart.seatYaw = locoSrc;   // #25: seat the driver by the same yaw the model is drawn with
 			float modelDefault = cart.getClass().getSimpleName().equals("EntityLocoDieselBapCF7round") ? 90.0F : 0.0F;
 			float modelOff = conf("off_" + cart.getClass().getSimpleName(), modelDefault);
 			float locoRot = conf("locoA", 90.0F) + conf("locoB", -1.0F) * locoSrc + modelOff;
@@ -327,7 +348,20 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 					newYaw = cart.rotationYawClientReal;
 					cart.oldClientYaw = cart.rotationYawClientReal;
 				}
-				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : (cart.rotSynced ? curveYaw(newYaw + 90.0F, railYaw) : railYaw))   /* #10: smooth in curves, exact on straights */ + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
+				// #27: on a curve, face along the curve's tangent at the car's (interpolated) position
+				// instead of the yaw the server derived from each tick's movement, which jittered by
+				// 10-20 degrees and made wagons wiggle as if they were jumping off and back on the rail.
+				if (curveTile != null && cart.rotSynced) {
+					double px = cart.lastTickPosX + (cart.posX - cart.lastTickPosX) * time;
+					double pz = cart.lastTickPosZ + (cart.posZ - cart.lastTickPosZ) * time;
+					double cpx = px - curveTile.cx, cpz = pz - curveTile.cz;
+					if (cpx * cpx + cpz * cpz > 1.0E-4) {
+						float t = train.common.core.util.TraincraftUtil.atan2degreesf(cpx, -cpz);
+						float t2 = t + 180.0F;
+						newYaw = Math.abs(MathHelper.wrapDegrees(t - newYaw)) <= Math.abs(MathHelper.wrapDegrees(t2 - newYaw)) ? t : t2;
+					}
+				}
+				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : (cart.rotSynced ? curveYaw(newYaw + 90.0F, railYaw, railStraight) : railYaw))   /* #10: smooth in curves, exact on straights */ + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
 				cart.setRenderYaw(yaw);
 				cart.setRenderPitch(pitch);
 			}

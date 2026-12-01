@@ -105,27 +105,30 @@ public class TraincraftUtil{
         double side = EntityRollingStock.seatConf("seatSide_" + cn, 0.0F);
         double up   = EntityRollingStock.seatConf("seatUp_"   + cn, (float) yOffset);
 
-        // THE FIX: seat rotation must use the SAME basis the renderer draws the model with, or the
-        // seat and the visible train diverge differently on each track direction. The renderer
-        // draws at glRotatef(90 - basis). Loco basis = serverRealRotation (the value that drives
-        // the render and is synced to BOTH sides); wagon basis = rotationYaw. Using one synced
-        // basis also removes the old client(renderYaw) vs server(serverRealRotation) split and the
-        // wagon +180/+90 mismatch that made every direction land somewhere different.
-        float basis = (transport instanceof Locomotive) ? transport.serverRealRotation : transport.rotationYaw;
-        double th = Math.toRadians(90.0 - basis);
-        double c = Math.cos(th), s = Math.sin(th);
-        // World offset = GL Y-rotation of local (dist forward, side sideways) by (90 - basis).
-        double dx =  dist * c + side * s;
-        double dz = -dist * s + side * c;
-
-        // Vertical: mount offset + tunable up, plus rise along inclines (pitch).
-        float pitchDeg = transport.side.isServer() ? transport.serverRealPitch * 60F : transport.anglePitchClient;
-        // #14: track is never steeper than this; also stops a bad value (NaN / ~90 deg) sending the rider to the void
-        if (Float.isNaN(pitchDeg)) pitchDeg = 0F;
-        pitchDeg = Math.max(-45F, Math.min(45F, pitchDeg));
-        float pitchRads = pitchDeg * radian;
-        double y = transport.posY + transport.getMountedYOffset() + rider.getYOffset() + up
-                 + (Math.tan(pitchRads) * dist);
+        // #25: the seat follows the SAME yaw the renderer turned the model by (client: the value
+        // RenderRollingStock stored in seatYaw; server: serverRealRotation, which is what gets synced
+        // to the client for that render). Wagons keep rotationYaw.
+        boolean loco = transport instanceof Locomotive;
+        float basis = !loco ? transport.rotationYaw
+                : (transport.world.isRemote && !Float.isNaN(transport.seatYaw)) ? transport.seatYaw : transport.serverRealRotation;
+        double rr = Math.toRadians(basis);
+        double dx, dz;
+        if (loco) {
+            // #25: Traincraft's seat distances are measured along (-sin, cos) of that yaw (upstream
+            // updateRider used cos/sin(yaw + 90)); the 4.5.x code had this flipped, which put the
+            // driver at the wrong end of the loco ("at the rear instead of the cab").
+            dx = -dist * Math.sin(rr) + side * Math.cos(rr);
+            dz =  dist * Math.cos(rr) + side * Math.sin(rr);
+        } else {
+            double th = Math.toRadians(90.0 - basis);
+            double c = Math.cos(th), s = Math.sin(th);
+            dx =  dist * c + side * s;
+            dz = -dist * s + side * c;
+        }
+        // #25: no slope term. The model is not pitched by the renderer, and the synced pitch is
+        // noisy on flat track (front bogie a few cm higher/lower than the body), so tan(pitch)*dist
+        // bounced the rider up and down while driving.
+        double y = transport.posY + transport.getMountedYOffset() + rider.getYOffset() + up;
         rider.setPosition(transport.posX + dx, y, transport.posZ + dz);
         // [TC-RIDE-DEBUG] where does the rider actually end up vs the train?
         if (transport.ticksExisted % 20 == 0) {
@@ -138,7 +141,7 @@ public class TraincraftUtil{
                 + " riderYOff=" + String.format("%.3f", rider.getYOffset())
                 + " dist=" + String.format("%.3f", dist)
                 + " basis=" + String.format("%.1f", basis)
-                + " pitchTerm=" + String.format("%.3f", (Math.tan(pitchRads) * dist)));
+                );
         }
     }
 

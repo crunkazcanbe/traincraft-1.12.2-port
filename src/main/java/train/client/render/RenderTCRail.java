@@ -49,6 +49,19 @@ public class RenderTCRail extends TileEntitySpecialRenderer {
 		
 	}
 
+	/**
+	 * Big pieces (curves, switches, slopes) are drawn by ONE tile at their start, but reach up to
+	 * ~30 blocks away. Minecraft only draws a TESR when the chunk holding that tile is on screen, so
+	 * a big curve vanished (even with a train running on it) whenever its first block was behind
+	 * the camera. Global renderers are drawn whenever their render box is in view instead.
+	 */
+	@Override
+	public boolean isGlobalRenderer(TileEntity te) {
+		if (!(te instanceof TileTCRail)) return false;
+		String t = ((TileTCRail) te).getType();
+		return t != null && (t.contains("TURN") || t.contains("CURVE") || t.contains("SWITCH") || t.contains("SLOPE"));
+	}
+
 	@Override
 	public void render(TileEntity te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
 		renderTileEntityAt(te, x, y, z, partialTicks);
