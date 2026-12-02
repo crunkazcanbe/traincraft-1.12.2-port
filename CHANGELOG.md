@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.5.5-1.12.2 - 2026-12-02
+
+Bug fixes from player reports. Every fix was checked in game, with before and after screenshots. An automated test also built every assembly table recipe (492 recipes, tiers I to III): 0 worked before, 492 work now.
+
+- **#30 Assembly tables (all three tiers)**:
+  - **Crash when taking a crafted train** (the bamboo flatcar crash): after crafting, the table looked up how many of each part to use up. For recipe slots that need nothing it read an empty entry and crashed. Every assembly table recipe hit this. The table now uses up the parts of the recipe that actually matched.
+  - **Cherepanov not offered**: the table needs an *Iron* Firebox. The Steel Firebox looks almost the same, and the slot highlight turned green for any part that *some* recipe uses in that slot, so a wrong part looked right. The highlight now compares your parts with the recipe they are closest to: right parts are green, a wrong part (or too few of it) is red. The steel parts are now named "Steel Boiler" and "Steel Firebox" in English.
+  - **Some trains could never be crafted**: many recipes use exactly the same parts (15 tier I steam locos share one set). Only the first 8 fit in the output slots, so over 30 trains (GWR 72xx, C41, Metro 3000, BR Mk3/Mk4 coaches and more) never showed up. When more than 8 trains match, arrows next to "Output:" now page through them.
+  - The table handed out the recipe's own item stack, so after one craft that recipe could show nothing until a restart. It now hands out a copy. Empty slots also count as empty in every case.
+- **#31 Distillation tower did nothing**: the tower asks "how much fluid is in a diesel canister?". In 1.7.10 the canisters were listed in Forge's fluid container registry, which no longer exists in 1.12, so the answer was always "none" and nothing was ever distilled. The canisters now carry 1.12's fluid capability (1 canister = 1000 mB). Now:
+  - oil sands, petroleum, sugar cane, leaves and wheat make diesel; a diesel canister makes refined fuel; plastic (or the empty canister) comes out of the byproduct slot. Copper ore and ballast are still refused.
+  - empty canisters in the top-right slot fill with diesel or refined fuel from the tower's tank.
+  - diesel/refined fuel canisters also fuel diesel locos and tanks again.
+  - A whole stack of diesel canisters no longer turns into a single empty canister after one distil. The tower waits if the byproduct slot holds a different item, instead of growing the wrong item. An empty fuel slot no longer risks a crash.
+
+#19 (water into tenders crash) is still open, waiting for a crash report. Filling a tender with a water bucket works in testing.
+
 ## 4.5.4-1.12.2 - 2026-12-01
 
 Bug fixes from player reports. Every fix was checked in game, with before and after screenshots.

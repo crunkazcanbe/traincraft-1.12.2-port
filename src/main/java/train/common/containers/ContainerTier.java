@@ -84,6 +84,13 @@ public class ContainerTier extends ContainerTraincraft {
 		return super.transferStackInSlot(player, i);
 	}
 
+	/** output page arrows in the GUI (sent with the vanilla "button" packet): 0 = back, 1 = next */
+	@Override
+	public boolean enchantItem(EntityPlayer player, int id) {
+		tier.setField(0, tier.getField(0) + (id == 0 ? -1 : 1));
+		return true;
+	}
+
 	@Override
 	public boolean canInteractWith(EntityPlayer entityplayer) {
 		return tier.isUsableByPlayer(entityplayer);

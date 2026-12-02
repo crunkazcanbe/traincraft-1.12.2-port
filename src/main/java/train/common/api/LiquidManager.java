@@ -140,7 +140,8 @@ public class LiquidManager {
 
 	public ItemStack fillFluidContainer(FluidStack liquid, ItemStack empty) {
 		if (liquid == null || empty == null) return null;
-		IFluidHandlerItem handler = FluidUtil.getFluidHandler(empty.copy());
+		// one container: bucket-like handlers (canisters) only fill a stack of 1
+		IFluidHandlerItem handler = FluidUtil.getFluidHandler(net.minecraftforge.items.ItemHandlerHelper.copyStackWithSize(empty, 1));
 		if (handler != null) {
 			int filled = handler.fill(liquid, true);
 			if (filled > 0) return handler.getContainer();

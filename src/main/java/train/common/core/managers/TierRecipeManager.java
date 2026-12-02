@@ -67,6 +67,23 @@ public class TierRecipeManager implements ITierCraftingManager {
 		return null;
 	}
 
+	/**
+	 * Every recipe output (one per item) that the 10 input slots can make. Many recipes share the exact same parts
+	 * (e.g. a dozen tier I steam locos), so this can be more than the 8 output slots - the table pages through them.
+	 */
+	public static List<ItemStack> matchingOutputs(int tier, ItemStack[] inv) {
+		List<ItemStack> out = new ArrayList<ItemStack>();
+		List<Item> seen = new ArrayList<Item>();
+		for (Object o : getInstance().getTierRecipeList(tier)) {
+			ItemStack stack = ((TierRecipe) o).hasComponents(inv);
+			if (stack != null && !stack.isEmpty() && !seen.contains(stack.getItem())) {
+				seen.add(stack.getItem());
+				out.add(stack);
+			}
+		}
+		return out;
+	}
+
 	@Override
 	public List<ITierRecipe> getRecipeList() {
 		return new ArrayList<ITierRecipe>(this.recipeList);

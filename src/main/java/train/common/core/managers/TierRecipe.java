@@ -70,12 +70,19 @@ public class TierRecipe implements ITierRecipe {
 				return null;
 			}
 		}
-		return output;
+		// a copy: the table puts this stack in its output slot and the player takes that very object (shift-click
+		// shrinks it to 0) - handing out the recipe's own stack made that recipe output "nothing" until a restart
+		return output.copy();
+	}
+
+	/** 1.12: an empty slot can be null or ItemStack.EMPTY (or a stack shrunk to 0) - all mean "nothing". */
+	private static boolean none(ItemStack s) {
+		return s == null || s.isEmpty();
 	}
 
 	public static boolean areItemsIdentical(ItemStack inSlot, ItemStack inRecipe) {
-		if (inRecipe == null || inSlot == null) {
-			return inRecipe == inSlot;
+		if (none(inRecipe) || none(inSlot)) {
+			return none(inRecipe) && none(inSlot);
 		} else {
 			if (Item.getIdFromItem(inSlot.getItem()) != Item.getIdFromItem(inRecipe.getItem())) {
 				return false;
@@ -88,15 +95,15 @@ public class TierRecipe implements ITierRecipe {
 	}
 
 	public static boolean areSizesIdentical(ItemStack inSlot, ItemStack inRecipe) {
-		if (inRecipe == null || inSlot == null) {
-			return inRecipe == inSlot;
+		if (none(inRecipe) || none(inSlot)) {
+			return none(inRecipe) && none(inSlot);
 		}
 		return inSlot.getCount() >= inRecipe.getCount();
 	}
 
 	@Override
 	public int toDecrease(int slot) {
-		if (slot < stacks.length) {
+		if (slot < stacks.length && !none(stacks[slot])) {
 			return stacks[slot].getCount();
 		}
 		return 0;

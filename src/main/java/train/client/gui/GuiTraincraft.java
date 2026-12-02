@@ -114,30 +114,35 @@ public abstract class GuiTraincraft extends GuiContainer {
 
 	protected void borderSlots(List<TierRecipe> recipeList, int[] states) {
 		List cs = inventorySlots.inventorySlots;
-		for (int l = 0; l < cs.size(); l++) {
-			Slot slot = (Slot) cs.get(l);
-			if (slot.slotNumber < 10) {
-				if (slot.getHasStack()) {
-					ItemStack stack = slot.getStack();
-					for (TierRecipe recipe : recipeList) {
-						if (recipe!= null) {
-							List<ItemStack> items = recipe.getInput();
-							ItemStack stack2 = items.get(l);
-							if (stack2 != null) {
-								if (TierRecipe.areItemsIdentical(stack, stack2)) {
-									states[l] = 1;
-									break;
-								}
-								else {
-									states[l] = 2;
-								}
-							}
-						}
-					}
-				}
-				else {
-					states[l] = 0;
-				}
+		// green/red against the recipe these parts are closest to (most slots right). It used to go green for any
+		// part some recipe uses in that slot, so a Steel Firebox looked right in a Cherepanov build (GitHub #30).
+		ItemStack[] in = new ItemStack[10];
+		for (int l = 0; l < 10 && l < cs.size(); l++) {
+			in[l] = ((Slot) cs.get(l)).getStack();
+		}
+		TierRecipe best = null;
+		int bestScore = -1;
+		for (TierRecipe recipe : recipeList) {
+			if (recipe == null) continue;
+			int score = 0;
+			for (int l = 0; l < 10; l++) {
+				ItemStack want = recipe.getInput().get(l);
+				if (TierRecipe.areItemsIdentical(in[l], want) && TierRecipe.areSizesIdentical(in[l], want)) score++;
+			}
+			if (score > bestScore) {
+				bestScore = score;
+				best = recipe;
+			}
+		}
+		for (int l = 0; l < 10 && l < cs.size(); l++) {
+			if (in[l] == null || in[l].isEmpty()) {
+				states[l] = 0;
+			}
+			else if (best != null && TierRecipe.areItemsIdentical(in[l], best.getInput().get(l)) && TierRecipe.areSizesIdentical(in[l], best.getInput().get(l))) {
+				states[l] = 1;
+			}
+			else {
+				states[l] = 2;
 			}
 		}
 

@@ -9,6 +9,12 @@ package train.common.items;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.wrappers.FluidBucketWrapper;
+import train.common.api.LiquidManager;
 import train.common.Traincraft;
 import train.common.library.ItemIDs;
 
@@ -30,4 +36,44 @@ public class ItemContainer extends ItemPart {
 		return new ItemStack(ItemIDs.emptyCanister.item);
 	}
 
+
+	/** Canister fluid (1000 mB) or null for the empty canister. */
+	public static Fluid fluidOf(Item item) {
+		if (item == ItemIDs.diesel.item) return LiquidManager.DIESEL;
+		if (item == ItemIDs.refinedFuel.item) return LiquidManager.REFINED_FUEL;
+		return null;
+	}
+
+	/**
+	 * 1.7.10 registered the canisters in FluidContainerRegistry (removed in 1.12), so the distillation tower,
+	 * diesel trains and tanks saw no fluid in them (GitHub issue #31). This gives them the 1.12 fluid capability:
+	 * full canister = 1000 mB, drained -> empty canister, empty canister + 1000 mB diesel/fuel -> full canister.
+	 */
+	@Override
+	public ICapabilityProvider initCapabilities(ItemStack stack, NBTTagCompound nbt) {
+		return new FluidBucketWrapper(stack) {
+			@Override
+			public FluidStack getFluid() {
+				Fluid f = fluidOf(container.getItem());
+				return f == null ? null : new FluidStack(f, Fluid.BUCKET_VOLUME);
+			}
+
+			@Override
+			protected void setFluid(FluidStack fs) {
+				if (fs == null) container = new ItemStack(ItemIDs.emptyCanister.item);
+				else if (is(fs, LiquidManager.DIESEL)) container = new ItemStack(ItemIDs.diesel.item);
+				else if (is(fs, LiquidManager.REFINED_FUEL)) container = new ItemStack(ItemIDs.refinedFuel.item);
+			}
+
+			@Override
+			public boolean canFillFluidType(FluidStack fs) {
+				return is(fs, LiquidManager.DIESEL) || is(fs, LiquidManager.REFINED_FUEL);
+			}
+
+			// by name: another mod may own the registered "diesel" fluid instance
+			private boolean is(FluidStack fs, Fluid f) {
+				return fs != null && fs.getFluid() != null && fs.getFluid().getName().equals(f.getName());
+			}
+		};
+	}
 }

@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import train.client.gui.sideTabs.SideTabInfo;
@@ -168,6 +169,47 @@ public class GuiCrafterTier extends GuiTraincraft {
 		}
 
 		recipes = tier1.knownRecipes();
+	}
+
+	private net.minecraft.client.gui.GuiButton prevPage, nextPage;
+	private int pageShown, pageCount = 1;
+
+	@Override
+	public void initGui() {
+		super.initGui();
+		prevPage = new net.minecraft.client.gui.GuiButton(50, guiLeft + 130, guiTop + 116, 11, 11, "<");
+		nextPage = new net.minecraft.client.gui.GuiButton(51, guiLeft + 163, guiTop + 116, 11, 11, ">");
+		buttonList.add(prevPage);
+		buttonList.add(nextPage);
+	}
+
+	@Override
+	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		// more recipes fit the parts than the 8 output slots: show page arrows
+		ItemStack[] in = new ItemStack[10];
+		for (int i = 0; i < 10; i++) {
+			in[i] = ((IInventory) tier1).getStackInSlot(i);
+		}
+		int matches = TierRecipeManager.matchingOutputs(tier1.Tier(), in).size();
+		pageCount = Math.max(1, (matches + 7) / 8);
+		pageShown = Math.min(pageShown, pageCount - 1);
+		prevPage.visible = nextPage.visible = pageCount > 1;
+		super.drawScreen(mouseX, mouseY, partialTicks);
+		if (pageCount > 1) {
+			fontRenderer.drawString((pageShown + 1) + "/" + pageCount, guiLeft + 143, guiTop + 118, 0xd3a900);
+		}
+	}
+
+	@Override
+	protected void actionPerformed(net.minecraft.client.gui.GuiButton b) throws java.io.IOException {
+		if (b.id == 50 || b.id == 51) {
+			pageShown = ((pageShown + (b.id == 50 ? -1 : 1)) % pageCount + pageCount) % pageCount;
+			// like vanilla's enchanting table: step locally too (the client table refills its own output slots)
+			inventorySlots.enchantItem(mc.player, b.id - 50);
+			mc.playerController.sendEnchantPacket(inventorySlots.windowId, b.id - 50);
+			return;
+		}
+		super.actionPerformed(b);
 	}
 
 	@Override

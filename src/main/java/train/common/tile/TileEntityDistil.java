@@ -119,7 +119,7 @@ public class TileEntityDistil extends TileTraincraft implements IFluidHandler, I
 			boolean flag = distilBurnTime > 0;
 			boolean flag1 = false;
 			if (distilBurnTime == 0 && canSmelt()) {
-				currentItemBurnTime = distilBurnTime = TileEntityFurnace.getItemBurnTime(slots[1]);
+				currentItemBurnTime = distilBurnTime = TileEntityFurnace.getItemBurnTime(getStackInSlot(1));
 				if (distilBurnTime > 0) {
 					flag1 = true;
 					if (slots[1] != null) {
@@ -259,6 +259,9 @@ public class TileEntityDistil extends TileTraincraft implements IFluidHandler, I
 		FluidStack resultLiquid = FluidContainerRegistry.getFluidForFilledItem(itemstack);
 		if (resultLiquid == null)
 			return false;
+		// the byproduct slot must take the plastic / the empty canister, or it would be lost (or the wrong item grown)
+		if (!placeInInvent(byproduct(slots[0].getItem()), 3, false))
+			return false;
 		int used = getTank().fill(resultLiquid, false);
 		return (used >= resultLiquid.amount);
 	}
@@ -291,34 +294,21 @@ public class TileEntityDistil extends TileTraincraft implements IFluidHandler, I
 			
 		}
 
-		if (slots[0].getItem().hasContainerItem(slots[0])) {
-			slots[0] = new ItemStack(slots[0].getItem().getContainerItem());
-		}
-		else {
-			slots[0].shrink(1);
-		}
+		// diesel canisters: the empty canister comes out of the byproduct slot (outputPlastic); replacing the input
+		// with its container item (1.7.10 code) turned a whole stack of canisters into one empty canister
+		slots[0].shrink(1);
 		if (slots[0].isEmpty()) {
 			slots[0] = null;
 		}
 		this.syncTileEntity();
 	}
 
+	private ItemStack byproduct(Item input) {
+		return input == ItemIDs.diesel.item ? new ItemStack(ItemIDs.emptyCanister.item) : DistilRecipes.smelting().getPlasticResult(input).copy();
+	}
+
 	private void outputPlastic(ItemStack plasticStack, boolean wasDeisel) {
-		if (slots[3] == null) {
-			if(wasDeisel){
-				slots[3]= new ItemStack(ItemIDs.emptyCanister.item,1);
-			} else {
-				slots[3] = plasticStack.copy();
-			}
-		} else if(wasDeisel){
-			if(slots[3].getItem()==ItemIDs.emptyCanister.item){
-				slots[3].grow(plasticStack.getCount());
-			} else {
-				slots[3].grow(plasticStack.getCount());
-			}
-		} else if (Item.getIdFromItem(slots[3].getItem()) == Item.getIdFromItem(plasticStack.getItem())) {
-			slots[3].grow(plasticStack.getCount());
-		}
+		placeInInvent(wasDeisel ? new ItemStack(ItemIDs.emptyCanister.item) : plasticStack.copy(), 3, true);
 		this.markDirty();
 	}
 

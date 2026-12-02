@@ -194,23 +194,24 @@ public class TileCrafterTierII extends TileEntity implements IInventory, ITier {
 			crafterInventory[i] = null;
 		}
 
-		List<TierRecipe> recipes = TierRecipeManager.getInstance().getTierRecipeList(2);
-		int count = 0;
-		for (int j = 0; j < recipes.size(); j++) {
-			ItemStack stack = recipes.get(j).hasComponents(crafterInventory);
-			if (stack != null && !resultList.contains(stack.getItem()) && (count + 10) < crafterInventory.length -8) {
-				resultList.add(stack.getItem());
-				crafterInventory[count + 10] = stack;
-				count++;
-			}
+		List<ItemStack> matches = TierRecipeManager.matchingOutputs(Tier, crafterInventory);
+		int pages = Math.max(1, (matches.size() + 7) / 8);
+		outputPage = ((outputPage % pages) + pages) % pages;
+		for (int n = 0; n < 8 && outputPage * 8 + n < matches.size(); n++) {
+			ItemStack stack = matches.get(outputPage * 8 + n);
+			resultList.add(stack.getItem());
+			crafterInventory[10 + n] = stack;
 		}
 
-		for (int i = 0; i < resultList.size(); i++) {
-			if (!listContainsItem(knownRecipes, resultList.get(i))) {
-				knownRecipes.add(resultList.get(i));
+		for (ItemStack stack : matches) {
+			if (!listContainsItem(knownRecipes, stack.getItem())) {
+				knownRecipes.add(stack.getItem());
 			}
 		}
 	}
+
+	/** field 0 = output page (more matching recipes than the 8 output slots; the GUI's arrows step it) */
+	private int outputPage;
 
 	@Override
 	public boolean isUsableByPlayer(EntityPlayer entityplayer) {
@@ -333,13 +334,18 @@ public class TileCrafterTierII extends TileEntity implements IInventory, ITier {
 	}
 
 	@Override
-	public int getField(int id) { return 0; }
+	public int getField(int id) { return id == 0 ? outputPage : 0; }
 
 	@Override
-	public void setField(int id, int value) {}
+	public void setField(int id, int value) {
+		if (id == 0) {
+			outputPage = value;
+			markDirty();
+		}
+	}
 
 	@Override
-	public int getFieldCount() { return 0; }
+	public int getFieldCount() { return 1; }
 
 
 	// 1.12 sends a block's data to the client through these (chunk load / block update); without them the client
