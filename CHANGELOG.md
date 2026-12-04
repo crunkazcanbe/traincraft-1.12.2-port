@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.6-1.12.2 - 2026-12-04
+
+- **Fixed (#19):** shift-clicking an **empty inventory slot** while a tender's GUI was open crashed the game ("itemstack is null"). The same mistake was in 10 train/cart menus, and all of them are fixed: tenders, freight cars, tank cars, the Forney, the track builder, the rotative digger, the work cart, zeppelins, the train workbench and the workbench cart.
+
+Thanks to @NightScale5755 for tracking down the exact steps!
+
 ## 4.5.5-1.12.2 - 2026-12-02
 
 Bug fixes from player reports. Every fix was checked in game, with before and after screenshots. An automated test also built every assembly table recipe (492 recipes, tiers I to III): 0 worked before, 492 work now.

@@ -42,7 +42,7 @@ public class InventoryFreight extends Container {
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int i) {
-		ItemStack itemstack = null;
+		ItemStack itemstack = ItemStack.EMPTY;
 		Slot slot = (Slot) inventorySlots.get(i);
 		SlotFreight slot2 = (SlotFreight) this.getSlot(0);
 		if (slot != null && slot.getHasStack()) {

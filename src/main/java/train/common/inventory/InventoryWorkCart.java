@@ -85,7 +85,7 @@ public class InventoryWorkCart extends Container {
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int par1) {
-		ItemStack var3 = null;
+		ItemStack var3 = ItemStack.EMPTY;
 		Slot var4 = (Slot) this.inventorySlots.get(par1);
 
 		if (var4 != null && var4.getHasStack()) {
