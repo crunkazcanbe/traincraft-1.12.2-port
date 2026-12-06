@@ -9,8 +9,8 @@ package train.client.render.models.blocks;
 
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.AdvancedModelLoader;
-import net.minecraftforge.client.model.IModelCustom;
+import train.shim.forge.client.model.AdvancedModelLoader;
+import train.shim.forge.client.model.IModelCustom;
 import org.lwjgl.opengl.GL11;
 import tmt.ModelBase;
 import train.client.render.CustomModelRenderer;

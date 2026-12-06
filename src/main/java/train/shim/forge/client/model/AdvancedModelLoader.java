@@ -1,4 +1,5 @@
-package net.minecraftforge.client.model;
+package train.shim.forge.client.model;
+import net.minecraftforge.client.model.*;
 
 import net.minecraft.util.ResourceLocation;
 

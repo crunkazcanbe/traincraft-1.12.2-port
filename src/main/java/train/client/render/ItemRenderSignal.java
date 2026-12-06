@@ -10,7 +10,7 @@ package train.client.render;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.IItemRenderer;
+import train.shim.forge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
 import train.client.render.models.blocks.ModelBlockSignal;
 import train.common.library.Info;

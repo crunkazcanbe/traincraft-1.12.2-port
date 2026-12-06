@@ -1,4 +1,5 @@
-package net.minecraftforge.client;
+package train.shim.forge.client;
+import net.minecraftforge.client.*;
 
 import net.minecraft.item.ItemStack;
 

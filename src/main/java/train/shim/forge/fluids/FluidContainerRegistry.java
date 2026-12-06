@@ -1,4 +1,5 @@
-package net.minecraftforge.fluids;
+package train.shim.forge.fluids;
+import net.minecraftforge.fluids.*;
 
 import net.minecraft.item.ItemStack;
 

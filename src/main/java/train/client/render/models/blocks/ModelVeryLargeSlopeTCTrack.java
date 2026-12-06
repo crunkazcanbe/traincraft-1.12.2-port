@@ -2,8 +2,8 @@ package train.client.render.models.blocks;
 
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.AdvancedModelLoader;
-import net.minecraftforge.client.model.IModelCustom;
+import train.shim.forge.client.model.AdvancedModelLoader;
+import train.shim.forge.client.model.IModelCustom;
 import org.lwjgl.opengl.GL11;
 import tmt.Tessellator;
 import train.common.library.Info;

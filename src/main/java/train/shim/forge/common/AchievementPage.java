@@ -1,4 +1,5 @@
-package net.minecraftforge.common;
+package train.shim.forge.common;
+import net.minecraftforge.common.*;
 
 import net.minecraft.stats.Achievement;
 

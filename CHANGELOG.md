@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.5.7-1.12.2 - 2026-12-05
+
+- **Fixed (#32): crash on startup with regular Forge** ("NoClassDefFoundError: train/common/api/Tender" / "signer information does not match"). A few compatibility helper classes were placed inside Forge's own `net.minecraftforge` packages. Regular Forge is signed and refuses outside classes in its packages, so the mod crashed while loading. They now live in Traincraft's own package. (Cleanroom doesn't check signatures, which is why it didn't show up in testing.)
+- The version shown in the mod list now matches the release (it still said 4.5.5).
+
+Thanks to @happyburger23 for the crash report!
+
 ## 4.5.6-1.12.2 - 2026-12-04
 
 - **Fixed (#19):** shift-clicking an **empty inventory slot** while a tender's GUI was open crashed the game ("itemstack is null"). The same mistake was in 10 train/cart menus, and all of them are fixed: tenders, freight cars, tank cars, the Forney, the track builder, the rotative digger, the work cart, zeppelins, the train workbench and the workbench cart.
