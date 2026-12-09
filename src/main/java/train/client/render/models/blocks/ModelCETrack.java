@@ -69,6 +69,17 @@ public class ModelCETrack extends ModelBase {
             case 2: break;
             default: { GL11.glRotatef(-90, 0, 1, 0); break; }
         }
+        // #37: the 1.7.10 45-degree / curved-slope renderers shift the OBJ half a block after rotating;
+        // without it every one of them sat on the corner of its block instead of on it.
+        if (objName.startsWith("track_curve_45degree")) GL11.glTranslatef(objName.endsWith("_left") ? 0.5f : -0.5f, 0, 0.5f);
+        else if (objName.startsWith("track_slope_curve")) GL11.glTranslatef(-0.5f, 0, 0.5f);
         model(objName).renderAll();
+        // #38: curved slopes also draw their embankment, textured like the block under the track (as in 1.7.10)
+        if (objName.startsWith("track_slope_curve")) {
+            String surface = SlopeSurface.dynamic(tcRail);
+            Tessellator.bindTexture(SlopeSurface.isExtra(surface) ? SlopeSurface.texture(surface)
+                    : new ResourceLocation(Info.resourceLocation, "textures/blocks/ballast_test.png"));
+            model(objName.replace("track_slope_curve", "ballast_curved_slope")).renderAll();
+        }
     }
 }

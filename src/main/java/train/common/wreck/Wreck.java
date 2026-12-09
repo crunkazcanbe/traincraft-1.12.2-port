@@ -239,7 +239,10 @@ public final class Wreck {
         double closing = (a.motionX - b.motionX) * nx + (a.motionZ - b.motionZ) * nz;
         double k = kmh(closing);
         boolean wa = isWrecked(a), wb = isWrecked(b);
-        if (k < ConfigHandler.WRECK_COLLISION_KMH) {
+        // #36: a car in coupling mode is MEANT to run into the next one; only a real slam (the speed that would
+        // otherwise tip them over, ~35 km/h by default) derails it. Coupling still happens on the way in.
+        double limit = ConfigHandler.WRECK_COLLISION_KMH * (a.isAttaching || b.isAttaching ? 2.3 : 1);
+        if (k < limit) {
             if (!wa && !wb) return false;           // two working trains bumping gently: Traincraft's own push
             // a wreck is a dead weight: a train can't shove into it, but nothing holds it from pulling away
             double va = a.motionX * nx + a.motionZ * nz, vb = b.motionX * nx + b.motionZ * nz;
@@ -247,7 +250,7 @@ public final class Wreck {
             if (!wb && vb < 0) { b.motionX -= vb * nx; b.motionZ -= vb * nz; }
             return true;
         }
-        int sev = k < ConfigHandler.WRECK_COLLISION_KMH * 2.3 ? DERAILED : k < ConfigHandler.WRECK_COLLISION_KMH * 4.6 ? TIPPED : TOTALED;
+        int sev = k < limit * 2.3 ? DERAILED : k < limit * 4.6 ? TIPPED : TOTALED;
         String why = String.format(Locale.ROOT, "collided with %s at %.0f km/h", nameOf(b), k);
         String why2 = String.format(Locale.ROOT, "collided with %s at %.0f km/h", nameOf(a), k);
         // momentum: they end up moving together (perfectly inelastic, equal masses is good enough)

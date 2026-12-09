@@ -15,6 +15,11 @@ import train.common.tile.TileTCRail;
 public final class SlopeSurface {
     private SlopeSurface() {}
 
+    public static final ResourceLocation TRACK_NORMAL = new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_normal.png");
+    public static final ResourceLocation TRACK_EMBEDDED = new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_embedded.png");
+    /** #39: rail texture the slope models draw with; RenderTCRail switches it to TRACK_EMBEDDED for EMBEDDED_* slopes. Render thread only. */
+    public static ResourceLocation trackTex = TRACK_NORMAL;
+
     /** the surface key for a track type name (SLOPE_SNOW_GRAVEL, LARGE_SLOPE_DYNAMIC, ...) */
     public static String of(String typeName, TileTCRail tile) {
         if (typeName.contains("SNOW")) return "snow";

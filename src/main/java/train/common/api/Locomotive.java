@@ -1,5 +1,6 @@
 package train.common.api;
 
+import train.common.core.handlers.TCSounds;
 import train.common.wreck.Wreck;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -665,7 +666,7 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
     public void soundHorn() {
         for (EnumSounds sounds : EnumSounds.values()) {
             if (sounds.getEntityClass() != null && !sounds.getHornString().equals("")&& sounds.getEntityClass().equals(this.getClass()) && whistleDelay == 0) {
-                world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getHornString())), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
+                world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getHornString()), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
                 whistleDelay = 65;
             }
         }
@@ -901,23 +902,23 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
                     if (getFuel() > 0 && this.isLocoTurnedOn()) {
                         double speed = Math.sqrt(motionX * motionX + motionZ * motionZ);
                         if (speed > -0.001D && speed < 0.01D && soundPosition == 0) {
-                            world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getIdleString())), SoundCategory.NEUTRAL, sounds.getIdleVolume(), 0.001F);
+                            world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getIdleString()), SoundCategory.NEUTRAL, sounds.getIdleVolume(), 0.001F);
                             soundPosition = sounds.getIdleSoundLenght();
                         }
                         if (sounds.getSoundChangeWithSpeed() && !sounds.getHornString().equals("") && sounds.getEntityClass().equals(this.getClass()) && whistleDelay == 0) {
                             if (speed > 0.01D && speed < 0.06D && soundPosition == 0) {
-                                world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getRunString())), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.1F);
+                                world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getRunString()), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.1F);
                                 soundPosition = sounds.getRunSoundLenght();
                             } else if (speed > 0.06D && speed < 0.2D && soundPosition == 0) {
-                                world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getRunString())), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.4F);
+                                world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getRunString()), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.4F);
                                 soundPosition = sounds.getRunSoundLenght() / 2;
                             } else if (speed > 0.2D && soundPosition == 0) {
-                                world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getRunString())), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.5F);
+                                world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getRunString()), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.5F);
                                 soundPosition = sounds.getRunSoundLenght() / 3;
                             }
                         } else {
                             if (speed > 0.01D && soundPosition == 0) {
-                                world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getRunString())), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.4F);
+                                world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getRunString()), SoundCategory.NEUTRAL, sounds.getRunVolume(), 0.4F);
                                 soundPosition = sounds.getRunSoundLenght();
                             }
                         }
@@ -1744,7 +1745,7 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
                 if (riddenByEntity != null && this.speedLimit != thing.get("speedLimit").getAsInt()) {
 
                     // world.playSoundAtEntity(daTrain.ridingEntity, Info.resourceLocation + ":" + "mtc_speedchange", 1.0F, 1.0F);
-                    // world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getHornString())), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
+                    // world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getHornString()), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
                     Traincraft.playSoundOnClientChannel.sendTo(new PacketPlaySoundOnClient(7, "tc:mtc_speedchange"), (EntityPlayerMP)riddenByEntity);
                 }
 
@@ -1763,7 +1764,7 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
                 if (riddenByEntity != null && this.speedLimit != thing.get("speedLimit").getAsInt() || this.nextSpeedLimit != thing.get("nextSpeedLimit").getAsInt())  {
 
                     // world.playSoundAtEntity(daTrain.ridingEntity, Info.resourceLocation + ":" + "mtc_speedchange", 1.0F, 1.0F);
-                    // world.playSound(null, this.posX, this.posY, this.posZ, new SoundEvent(new ResourceLocation(Info.resourceLocation, sounds.getHornString())), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
+                    // world.playSound(null, this.posX, this.posY, this.posZ, TCSounds.get(sounds.getHornString()), SoundCategory.NEUTRAL, sounds.getHornVolume(), 1.0F);
                     Traincraft.playSoundOnClientChannel.sendTo(new PacketPlaySoundOnClient(7, "tc:mtc_speedchange"), (EntityPlayerMP)riddenByEntity);
                 }
 

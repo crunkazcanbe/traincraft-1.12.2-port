@@ -127,6 +127,7 @@ public class Traincraft {
 		trainCompositeSuit = proxy.addArmor("CompositeSuit");
 		TCBlocks.init();
 		TCItems.init();
+		train.common.core.handlers.TCSounds.register();
 		proxy.registerItemModels();
 		proxy.registerBlockModels();
 		EntityHandler.init();

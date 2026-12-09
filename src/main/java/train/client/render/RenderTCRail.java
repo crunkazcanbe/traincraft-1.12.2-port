@@ -315,6 +315,12 @@ public class RenderTCRail extends TileEntitySpecialRenderer {
 			modelCE.renderFacing(facing, n, railTile, x, y, z);
 			return;
 		}
+		// #39: EMBEDDED_* slopes/turns/switches drew the normal sleepered rail; give them the embedded texture
+		SlopeSurface.trackTex = n.contains("EMBEDDED") ? SlopeSurface.TRACK_EMBEDDED : SlopeSurface.TRACK_NORMAL;
+		try { renderApprox(n, railTile, x, y, z); } finally { SlopeSurface.trackTex = SlopeSurface.TRACK_NORMAL; }
+	}
+
+	private void renderApprox(String n, TileTCRail railTile, double x, double y, double z) {
 		String size = n.contains("SUPER_LARGE") ? "super_large" : n.contains("29X29") ? "29x" : n.contains("32X32") ? "32x"
 				: n.contains("TURN_1X1") ? "1x" : n.contains("VERY_LARGE") ? "very_large"
 				: n.contains("LARGE") ? "large" : "medium";

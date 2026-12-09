@@ -1,5 +1,6 @@
 package train.common.items;
 
+import train.common.core.handlers.TCSounds;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -36,7 +37,7 @@ public class ItemWhistle extends Item {
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         world.playSound(null, player.posX, player.posY, player.posZ,
-                new SoundEvent(new ResourceLocation(Info.resourceLocation, "whistle")), SoundCategory.PLAYERS, 1F, 1.0F);
+                TCSounds.get("whistle"), SoundCategory.PLAYERS, 1F, 1.0F);
         return super.onItemRightClick(world, player, hand);
     }
 }

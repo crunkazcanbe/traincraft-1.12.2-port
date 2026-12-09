@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.5.8-1.12.2 - 2026-12-09
+
+- **Fixed (#33): locomotive sounds didn't play** (horn on H, idle and running sounds). The sound list pointed at `minecraft:sounds/...` instead of Traincraft's own files, and the sound events were never registered, so the server's "play this sound" message reached your game as an unknown sound. All 175 Traincraft sounds are registered now.
+- **Fixed (#40): buffer stops counted as solid walls** (torches, levers and buttons stuck to them). The same went for signals, switch stands, poles, wig-wags and lanterns.
+- **Fixed (#37): 45-degree turns and curved slopes were drawn half a block off, towards a corner.** They now start on the block you placed them on and line up with the track a train actually follows.
+- **Fixed (#38): curved slopes had no embankment under them.** It's drawn again, using the texture of the block under the track (like the dynamic straight slopes).
+- **Fixed (#39): embedded slopes, turns and switches were drawn with sleepers.** They use the embedded (road) look now, like the embedded straights.
+- **Fixed (#35): cars on slopes were drawn floating above the track.** They now sit on the rails on straight and curved slopes.
+- **Fixed: running cars rocked up and down** at the front and back on flat track (a tiny height wobble was being read as a hill).
+- **Fixed (#36): cars in coupling mode derailed when they bumped together at low speed.** A car you are coupling only derails from a real slam (about 35 km/h with the default settings, set by `CollisionKmh` x 2.3 in the config).
+- **Fixed (#34, part): trains derailed ("hit an obstruction") when leaving a 90-degree crossing at more than about 20 km/h.** Trains now cross at any speed the track allows.
+
+Thanks to @happyburger23 for all eight reports and the screenshots!
+
 ## 4.5.7-1.12.2 - 2026-12-05
 
 - **Fixed (#32): crash on startup with regular Forge** ("NoClassDefFoundError: train/common/api/Tender" / "signer information does not match"). A few compatibility helper classes were placed inside Forge's own `net.minecraftforge` packages. Regular Forge is signed and refuses outside classes in its packages, so the mod crashed while loading. They now live in Traincraft's own package. (Cleanroom doesn't check signatures, which is why it didn't show up in testing.)

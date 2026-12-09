@@ -1036,7 +1036,12 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			double xDist = posX - prevPosX;
 			float tempPitch = rollingServerPitch;
 			float tempPitch2 = tempPitch;
-			if (Math.abs(zDist) > 0.02) {
+			// The rail code leaves posY wobbling by ~0.04 between ticks even on flat track; read as a gradient that
+			// rocked every running car nose-up/nose-down (wheels bouncing at both ends). Only slopes have a pitch.
+			if (!onSlopeTrack()) {
+				tempPitch = 0;
+			}
+			else if (Math.abs(zDist) > 0.02) {
 				//double rads = Math.atan((posY - prevPosY) / zDist);
 				tempPitch = (float) ((Math.atan((posY - prevPosY) / zDist)) * degrees);
 			}
@@ -1600,7 +1605,12 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	}
 
 	protected void moveOnTCTwoWaysCrossing(int i, int j, int k, double cx, double cy, double cz, int meta) {
-		posY = j+0.1;
+		// #34: this only set posY (j+0.1), which move() ignores - it sweeps the bounding box - so on the crossing
+		// nothing held the car at rail height. It sank onto the 0.125-high rail slabs, ran into the next rail block
+		// side-on and, above ~20 km/h, "hit an obstruction" and derailed. Sweep it clear of the slabs (as
+		// moveOnTCStraight's first setPosition does), then settle it at the straight-track height.
+		motionY = 0;
+		setPosition(posX, j + yOffset + this.ySize + 0.5, posZ);
 		if (!(this instanceof Locomotive)) {
 			int l = MathHelper.floor((double)serverRealRotation * 4.0F / 360.0F + 0.5D) & 3;
 			//System.out.println(l);
@@ -1621,6 +1631,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			}
 			//move(net.minecraft.entity.MoverType.SELF,motionX, 0.0D, motionZ);
 		}
+		setPosition(posX, j + yOffset + this.ySize, posZ);
 	}
 
 	private void moveOnTCDiagonal(int i, int j, int k, double cx, double cz, int meta, double length) {
@@ -2749,17 +2760,16 @@ public abstract class EntityRollingStock extends AbstractTrains {
 				par3 = j + 1;
 			}
 		}
-		else {
+		TileTCRail slopeTile = null;   // #35
+		if (l == BlockIDs.tcRail.block || l == BlockIDs.tcRailGag.block) {
 			TileEntity tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, j, k));
-			if (tile instanceof TileTCRail) {
-				if (((TileTCRail) tile).getType() != null && !ItemTCRail.isTCSlopeTrack((TileTCRail) tile)) {
-					par3 = j;
-				}
-			} else if (tile instanceof TileTCRailGag) {
-				TileEntity tileOrigin = world.getTileEntity(new net.minecraft.util.math.BlockPos(((TileTCRailGag) tile).originX, ((TileTCRailGag) tile).originY, ((TileTCRailGag) tile).originZ));
-				if (tileOrigin instanceof TileTCRail && ((TileTCRail) tileOrigin).getType() != null && !ItemTCRail.isTCSlopeTrack((TileTCRail) tileOrigin)) {
-					par3 = j;
-				}
+			if (tile instanceof TileTCRailGag) {
+				tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(((TileTCRailGag) tile).originX, ((TileTCRailGag) tile).originY, ((TileTCRailGag) tile).originZ));
+			}
+			if (tile instanceof TileTCRail && ((TileTCRail) tile).getType() != null) {
+				TileTCRail rail = (TileTCRail) tile;
+				if (ItemTCRail.isTCSlopeTrack(rail) || ItemTCRail.isTCCurvedSlopeTrack(rail)) slopeTile = rail;
+				else par3 = j;
 			}
 		}
 		double d4 = matrix[i1][1][0] - matrix[i1][0][0];
@@ -2770,6 +2780,13 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		par1 += d4 * par7;
 		par5 += d5 * par7;
 
+		if (slopeTile != null) {
+			// #35: on a slope this returned the car's own posY, which already sits its ride height above the
+			// rail, so the renderer (tuned for flat track, where this is the rail block's y) drew every car on a
+			// slope that much too high. Return the slope's surface height under this point instead, using the
+			// same formula the movement code uses (moveOnTCSlope / moveOnTCCurvedSlope).
+			par3 = slopeSurfaceY(slopeTile, par1, par5);
+		}
 		if (l != BlockIDs.tcRail.block && l != BlockIDs.tcRailGag.block) {
 			if (matrix[i1][0][1] != 0 && MathHelper.floor((double)par1) - i == matrix[i1][0][0] && MathHelper.floor((double)par5) - k == matrix[i1][0][2]) {
 				par3 += matrix[i1][0][1];
@@ -2782,6 +2799,34 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	}
 
 	//private int renderTicks;
+	/** true when the rail under the car belongs to a straight or curved slope */
+	private boolean onSlopeTrack() {
+		int i = MathHelper.floor(posX), j = MathHelper.floor(posY), k = MathHelper.floor(posZ);
+		for (int y = j; y >= j - 1; y--) {
+			TileEntity tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, y, k));
+			if (tile instanceof TileTCRailGag) {
+				tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(((TileTCRailGag) tile).originX, ((TileTCRailGag) tile).originY, ((TileTCRailGag) tile).originZ));
+			}
+			if (tile instanceof TileTCRail) {
+				TileTCRail t = (TileTCRail) tile;
+				return ItemTCRail.isTCSlopeTrack(t) || ItemTCRail.isTCCurvedSlopeTrack(t);
+			}
+		}
+		return true;   // not on Traincraft track (vanilla rails / off the rails): keep the old behaviour
+	}
+
+	/** y of a straight or curved slope's rail bed at (x, z): the height the movement code lifts cars by, minus their ride height */
+	private static double slopeSurfaceY(TileTCRail t, double x, double z) {
+		int meta = t.getFacing();
+		double ox = t.getPos().getX(), oz = t.getPos().getZ();
+		if (ItemTCRail.isTCSlopeTrack(t)) {
+			double dist = meta == 2 ? Math.abs(oz + 1 - z) : meta == 0 ? Math.abs(oz - z) : meta == 1 ? Math.abs(ox + 1 - x) : Math.abs(ox - x);
+			return t.getPos().getY() + Math.min(1.0, Math.tan(t.slopeAngle * dist));
+		}
+		double sx = ox + (meta == 1 ? 1 : meta == 3 ? 0 : 0.5), sz = oz + (meta == 2 ? 1 : meta == 0 ? 0 : 0.5);
+		return t.getPos().getY() + Math.min(1.0, t.slopeAngle * Math.hypot(sx - x, sz - z));
+	}
+
 	public Vec3d yVector(double par1, double par3, double par5) {
 		int i = MathHelper.floor((double)par1);
 		int j = MathHelper.floor((double)par3);

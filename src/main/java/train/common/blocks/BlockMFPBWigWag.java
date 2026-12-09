@@ -62,4 +62,13 @@ public class BlockMFPBWigWag extends Block implements ITileEntityProvider {
             world.markBlockRangeForRenderUpdate(pos, pos);
         }
     }
+	// #40: not a solid face, so torches/levers/buttons can't attach to it
+	@Override
+	public net.minecraft.block.state.BlockFaceShape getBlockFaceShape(net.minecraft.world.IBlockAccess world, IBlockState state, net.minecraft.util.math.BlockPos pos, net.minecraft.util.EnumFacing face) {
+		return net.minecraft.block.state.BlockFaceShape.UNDEFINED;
+	}
+	@Override
+	public boolean isFullCube(IBlockState state) {
+		return false;
+	}
 }

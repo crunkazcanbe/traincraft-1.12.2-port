@@ -23,24 +23,24 @@ public class ModelLargeSlopeTCTrack extends ModelBase {
 		if (SlopeSurface.isExtra(type)) {   // issue #15: snowy gravel / dynamic (block underneath)
 			Tessellator.bindTexture(SlopeSurface.texture(type));
 			modelLargeSlopeBallast.renderAll();
-			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_normal.png"));
+			Tessellator.bindTexture(SlopeSurface.trackTex);
 			modeltrack.renderAll();
 			return;
 		}
 		if(type.equals("wood")) {
 			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_slope.png"));
 			modelLargeSlopeWood.renderAll();
-			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_normal.png"));
+			Tessellator.bindTexture(SlopeSurface.trackTex);
 			modeltrack.renderAll();}
 		if(type.equals("gravel")) {
 			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, "textures/blocks/gravel.png"));
 			modelLargeSlopeBallast.renderAll();
-			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_normal.png"));
+			Tessellator.bindTexture(SlopeSurface.trackTex);
 			modeltrack.renderAll();}
 		if(type.equals("ballast")) {
 			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, "textures/blocks/ballast_test.png"));
 			modelLargeSlopeBallast.renderAll();
-			Tessellator.bindTexture(new ResourceLocation(Info.resourceLocation, Info.modelTexPrefix + "track_normal.png"));
+			Tessellator.bindTexture(SlopeSurface.trackTex);
 			modeltrack.renderAll();}
 	}
 
