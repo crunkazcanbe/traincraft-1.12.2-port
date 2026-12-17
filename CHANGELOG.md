@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.5.10-1.12.2 - 2026-12-16
+
+- **Fixed (#41): train paint (livery) was lost after rejoining.** The server saved the livery, but the client never read it back when you joined again, so every train showed its default paint. The saved colour is used now.
+- **Fixed (#43): steam and diesel locomotive heat was reset after rejoining.** The saved heat was loaded and then overwritten by a synced value that was still 0. Heat now survives leaving and rejoining (a locomotive that is still rolling when you leave is not kept rolling).
+- **Fixed (#42): the Medium 45 Degree Switch (3x5) used the 90-degree switch model.** It now has its own 45-degree models (left and right, set and unset, embedded too), and they line up with its 3x5 footprint.
+- **Fixed (#44): locomotives misbehaved on 90-degree crossings.** The front bogie was moved with collision on the crossing, dropped onto the crossing rail, lost speed and dragged the locomotive (wrong facing, lost front hitbox, couplings pulled apart). Locomotives now cross level and facing forward.
+- **Fixed (#45): locomotives did not tilt on slopes.** The slope angle was sent in radians but used as degrees. Locomotives now lean with the track under them, measured over their wheelbase, so the tilt eases in at the foot and the crest of a slope instead of snapping.
+
+Thanks to @happyburger23 and @NightScale5755 for the reports!
+
 ## 4.5.8-1.12.2 - 2026-12-09
 
 - **Fixed (#33): locomotive sounds didn't play** (horn on H, idle and running sounds). The sound list pointed at `minecraft:sounds/...` instead of Traincraft's own files, and the sound events were never registered, so the server's "play this sound" message reached your game as an unknown sound. All 175 Traincraft sounds are registered now.

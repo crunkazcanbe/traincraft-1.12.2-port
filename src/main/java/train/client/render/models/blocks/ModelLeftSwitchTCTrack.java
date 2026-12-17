@@ -24,6 +24,10 @@ public class ModelLeftSwitchTCTrack extends ModelBase {
 	private static IModelCustom modelVeryLargeLeftSwitchInactive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_very_large_left.obj"));
 
 
+	// #42: the 3x5 45-degree switch has its own models; it was drawn with the 90-degree one
+	private static IModelCustom model45LeftActive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_medium_45degree_active_left.obj"));
+	private static IModelCustom model45LeftInactive = AdvancedModelLoader.loadModel(new ResourceLocation(Info.modelPrefix + "track_switch_medium_45degree_inactive_left.obj"));
+
 	public ModelLeftSwitchTCTrack() {
 
 	}
@@ -105,6 +109,10 @@ public class ModelLeftSwitchTCTrack extends ModelBase {
 				GL11.glRotatef(180, 0, 1, 0);
 			}
 		}
+		if(type.equals("medium_45degree")){ // same as 1.7.10: facing 3:-90, 1:90, 2:0, 0:180, no shift
+			int f = tcRail.getFacing();
+			GL11.glRotatef(f == 3 ? -90 : f == 1 ? 90 : f == 2 ? 0 : 180, 0, 1, 0);
+		}
 		if(type.equals("very_large_90")){ // same transform as 1.7.10: facing 3:-90, 1:90, 2:0, 0:180, then (-0.5,0,0.5)
 			int f = tcRail.getFacing();
 			GL11.glRotatef(f == 3 ? -90 : f == 1 ? 90 : f == 2 ? 0 : 180, 0, 1, 0);
@@ -115,11 +123,13 @@ public class ModelLeftSwitchTCTrack extends ModelBase {
 			else if(type.equals("medium_parallel")){this.renderMediumParallelActive();}
 			else if(type.equals("large_90")){this.renderLarge90Active();}
 			else if(type.equals("very_large_90")){modelVeryLargeLeftSwitchActive.renderAll();}
+			else if(type.equals("medium_45degree")){model45LeftActive.renderAll();}
 		} else {
 			if(type.equals("medium")){this.renderMediumInactive();}
 			else if(type.equals("medium_parallel")){this.renderMediumParallelInactive();}
 			else if(type.equals("large_90")){this.renderLarge90Inactive();}
 			else if(type.equals("very_large_90")){modelVeryLargeLeftSwitchInactive.renderAll();}
+			else if(type.equals("medium_45degree")){model45LeftInactive.renderAll();}
 		}
 		//if(type.equals("large"))this.renderLarge();
 	}

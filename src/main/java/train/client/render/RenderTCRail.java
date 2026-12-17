@@ -335,6 +335,9 @@ public class RenderTCRail extends TileEntitySpecialRenderer {
 		} else if (n.contains("PARALLEL_SWITCH")) {
 			if (left) modelLeftSwitchTurn.render("medium_parallel", railTile, x, y, z);
 			else modelRightSwitchTurn.render("medium_parallel", railTile, x, y, z);
+		} else if (n.contains("45DEGREE_SWITCH")) {   // #42: own models, not the 90-degree switch
+			if (left) modelLeftSwitchTurn.render("medium_45degree", railTile, x, y, z);
+			else modelRightSwitchTurn.render("medium_45degree", railTile, x, y, z);
 		} else if (n.contains("SWITCH")) {
 			String sw = size.equals("medium") ? "medium" : size.equals("very_large") ? "very_large_90" : "large_90";   // (super_large/29x/32x/1x are turns only)
 			if (left) modelLeftSwitchTurn.render(sw, railTile, x, y, z);

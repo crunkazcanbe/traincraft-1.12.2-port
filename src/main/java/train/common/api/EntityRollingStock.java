@@ -1003,10 +1003,21 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			// #14: atan2 (bogies at nearly the same spot = 0, not 90 deg) and the real slope only. The old line
 			// added (dz)^2 to the pitch, so on flat track it swung with heading/curves and tan() in the rider
 			// seat threw the rider below y=-64 for a tick (void damage 'outOfWorld' 4.0 while riding).
-			anglePitch = (float) Math.atan2(bogieLoco.posY - posY,
-					Math.sqrt(((bogieLoco.posX - posX) * (bogieLoco.posX - posX)) +
-							((bogieLoco.posZ - posZ) * (bogieLoco.posZ - posZ))));
-			serverRealPitch = anglePitch;
+			// #45: pitch = the slope of the rail bed along the wheelbase (centre -> front bogie), not the height
+			// difference of the two entities (their ride heights differ and it overshoots at the crest)
+			double pitchRad = 0;
+			TileTCRail st = slopeTileUnder();
+			if (st != null) {
+				double dx = bogieLoco.posX - posX, dz = bogieLoco.posZ - posZ, len = Math.sqrt(dx * dx + dz * dz);
+				if (len > 0.1) {
+					dx /= len; dz /= len;
+					double yF = slopeSurfaceY(st, posX + dx * 1.2, posZ + dz * 1.2), yB = slopeSurfaceY(st, posX - dx * 1.2, posZ - dz * 1.2);
+					pitchRad = Math.atan((yF - yB) / 2.4);
+				}
+			}
+			serverRealPitch = (float) pitchRad;
+			anglePitch = (float) (pitchRad * degrees);
+			if (TC_PITCH_LOG && ticksExisted % 10 == 0 && st != null) System.out.println("[TC-PITCH-SRV] deg=" + anglePitch + " tileAngleDeg=" + Math.toDegrees(st.slopeAngle) + " y=" + posY + " bogieY=" + bogieLoco.posY + " z=" + posZ);
 		}
 		else {
 			float rotation = rotationYaw;
@@ -2800,6 +2811,24 @@ public abstract class EntityRollingStock extends AbstractTrains {
 
 	//private int renderTicks;
 	/** true when the rail under the car belongs to a straight or curved slope */
+	static final boolean TC_PITCH_LOG = Boolean.getBoolean("tc.pitchlog");
+
+	/** the straight / curved slope tile under this car, or null */
+	private TileTCRail slopeTileUnder() {
+		int i = MathHelper.floor(posX), j = MathHelper.floor(posY), k = MathHelper.floor(posZ);
+		for (int y = j; y >= j - 1; y--) {
+			TileEntity tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(i, y, k));
+			if (tile instanceof TileTCRailGag) {
+				tile = world.getTileEntity(new net.minecraft.util.math.BlockPos(((TileTCRailGag) tile).originX, ((TileTCRailGag) tile).originY, ((TileTCRailGag) tile).originZ));
+			}
+			if (tile instanceof TileTCRail) {
+				TileTCRail t = (TileTCRail) tile;
+				return ItemTCRail.isTCSlopeTrack(t) || ItemTCRail.isTCCurvedSlopeTrack(t) ? t : null;
+			}
+		}
+		return null;
+	}
+
 	private boolean onSlopeTrack() {
 		int i = MathHelper.floor(posX), j = MathHelper.floor(posY), k = MathHelper.floor(posZ);
 		for (int y = j; y >= j - 1; y--) {

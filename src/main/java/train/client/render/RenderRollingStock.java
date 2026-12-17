@@ -373,6 +373,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		if (cart.bogieLoco != null) {// || cart.bogieUtility[0]!=null){
 			// ponytail: bogie locos buried nose-first because pitch was applied RAW here;
 			// the working wagon branch (below) scales anglePitchClient by /60f. Match it.
+			// #45: anglePitchClient is now real DEGREES x60 (it was radians x60, so locos barely tilted on slopes); the minus lifts the nose
 			GL11.glRotatef(-cart.anglePitchClient/60f, 0.0F, 0.0F, 1.0F);
 			// ponytail: TUNE KNOB. Bogie loco models sit ~1/4 buried in the rail because
 			// their origin is low. Lift the body up. Increase to raise, decrease to lower.
@@ -467,7 +468,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 
 				if (renders.hasSmoke()) {
 					if (cart.bogieLoco != null) {// || cart.bogieUtility[0]!=null){
-						renderSmokeFX(cart, 90 + cart.rotationYawClientReal, (float) cart.anglePitchClient, renders.getSmokeType(), renders.getSmokeFX(), renders.getSmokeIterations(), time, renders.hasSmokeOnSlopes());
+						renderSmokeFX(cart, 90 + cart.rotationYawClientReal, cart.anglePitchClient / 60f, renders.getSmokeType(), renders.getSmokeFX(), renders.getSmokeIterations(), time, renders.hasSmokeOnSlopes());
 					}
 					else {
 						renderSmokeFX(cart, (yaw), pitch, renders.getSmokeType(), renders.getSmokeFX(), renders.getSmokeIterations(), time, renders.hasSmokeOnSlopes());
@@ -475,7 +476,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 				}
 				if (renders.hasExplosion()) {
 					if (cart.bogieLoco != null) {// || cart.bogieUtility[0]!=null){
-						renderExplosionFX(cart, 90 + cart.rotationYawClientReal, (float) cart.anglePitchClient, renders.getExplosionType(), renders.getExplosionFX(), renders.getExplosionFXIterations(), renders.hasSmokeOnSlopes());
+						renderExplosionFX(cart, 90 + cart.rotationYawClientReal, cart.anglePitchClient / 60f, renders.getExplosionType(), renders.getExplosionFX(), renders.getExplosionFXIterations(), renders.hasSmokeOnSlopes());
 					}
 					else {
 						renderExplosionFX(cart, yaw, pitch, renders.getExplosionType(), renders.getExplosionFX(), renders.getExplosionFXIterations(), renders.hasSmokeOnSlopes());

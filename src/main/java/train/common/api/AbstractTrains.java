@@ -269,8 +269,10 @@ public abstract class AbstractTrains extends EntityMinecart implements IEntityAd
 			getEntityData().setString("puuid", ByteBufUtils.readUTF8String(additionalData));
 			getEntityData().setString("theCreator", ByteBufUtils.readUTF8String(additionalData));
 			getEntityData().setString("theOwner", ByteBufUtils.readUTF8String(additionalData));
-			getEntityData().setInteger("color", additionalData.readInt());
 		}
+		// #41: the client's own colour field was never set from the spawn packet, so every livery looked
+		// default again after rejoining (the server had it saved all along)
+		setColor(additionalData.readInt());
 	}
 	@Override
 	public void writeSpawnData(ByteBuf buffer) {
@@ -280,10 +282,10 @@ public abstract class AbstractTrains extends EntityMinecart implements IEntityAd
 			ByteBufUtils.writeUTF8String(buffer, getEntityData().getString("puuid"));
 			ByteBufUtils.writeUTF8String(buffer, getEntityData().getString("theCreator"));
 			ByteBufUtils.writeUTF8String(buffer, getEntityData().getString("theOwner"));
-			buffer.writeInt(getEntityData().getInteger("color"));
 		} else {
 			buffer.writeBoolean(false);
 		}
+		buffer.writeInt(getColor());
 	}
 
 

@@ -569,27 +569,20 @@ public class EntityBogie extends EntityMinecart {
 		//if(Math.abs(motionX)>Math.abs(motionZ))System.out.println("X");
 		//if(Math.abs(motionZ)>Math.abs(motionX))System.out.println("Z");
 		
+		// #44/#34: this used move(), which sweeps the bounding box against the rail slabs. On a crossing the
+		// bogie sank onto the next rail block, hit it side-on and lost all its speed (the locomotive stalled or
+		// derailed, lost its front hitbox and pulled its wagons apart). Move the bogie along the track directly,
+		// like moveOnTCStraight does.
 		double norm = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
-		
+		motionY = 0;
 		if (Math.abs(motionZ) > Math.abs(motionX)) {
-
-			// this.setPosition(this.posX, this.posY + this.yOffset, cz + 0.5D);
-			this.move(net.minecraft.entity.MoverType.SELF, 0.0D, 0.0D, Math.copySign(norm, this.motionZ));
-
-			// this.motionX = 0.0D;
-			// this.motionZ = Math.copySign(norm, this.motionZ);
+			this.motionX = 0.0D;
+			this.motionZ = Math.copySign(norm, this.motionZ);
+		} else {
+			this.motionX = Math.copySign(norm, this.motionX);
+			this.motionZ = 0.0D;
 		}
-		else {
-			
-			// double norm = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
-			
-			// this.setPosition(cx + 0.5D, this.posY + this.yOffset, this.posZ);
-			this.move(net.minecraft.entity.MoverType.SELF, Math.copySign(norm, this.motionX), 0.0D, 0.0D);
-
-			// this.motionX = Math.copySign(norm, this.motionX);
-			// this.motionZ = 0.0D;
-		}
-
+		this.setPosition(this.posX + this.motionX, this.posY, this.posZ + this.motionZ);
 	}
 	private void moveOnTCSlope(int j, double cx, double cz, double slopeAngle, double slopeHeight, int meta) {
 

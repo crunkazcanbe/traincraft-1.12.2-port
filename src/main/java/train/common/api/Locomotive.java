@@ -437,7 +437,7 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
         super.writeEntityToNBT(nbttagcompound);
         nbttagcompound.setBoolean("canBeAdjusted", canBeAdjusted);
         nbttagcompound.setBoolean("canBePulled", canBePulled);
-        nbttagcompound.setInteger("overheatLevel", getOverheatLevel());
+        nbttagcompound.setInteger("overheatLevel", overheatLevel);
         nbttagcompound.setString("lastRider", lastRider);
         nbttagcompound.setString("destination", destination);
         nbttagcompound.setBoolean("parkingBrake", parkingBrake);
@@ -1287,6 +1287,16 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
     @Override
     public int getOverheatLevel() {
         return (this.dataWatcher.getWatchableObjectInt(20));
+    }
+
+    /**
+     * #43: the saved heat was put in the field only, but HandleOverheating re-reads it from the synced
+     * value (watcher slot 20) every tick, which was still 0 after loading: heat came back as 0 on rejoin.
+     */
+    @Override
+    public void setOverheatLevel(int level) {
+        super.setOverheatLevel(level);
+        dataWatcher.updateObject(20, level);
     }
 
     /**
