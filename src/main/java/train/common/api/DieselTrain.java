@@ -135,7 +135,7 @@ public abstract class DieselTrain extends Locomotive {
 			// handler), so accept it directly: each diesel item tops the tank up by 1000mb.
 			net.minecraft.util.ResourceLocation rl = itemstack.getItem().getRegistryName();
 			if (rl != null && rl.toString().equals("tc:diesel")) {
-				net.minecraftforge.fluids.FluidStack add = new net.minecraftforge.fluids.FluidStack(LiquidManager.DIESEL, 1000);
+				net.minecraftforge.fluids.FluidStack add = new net.minecraftforge.fluids.FluidStack(LiquidManager.diesel(), 1000);
 				// Verified working: fills 1000mb per accepted canister up to the cart's capacity
 				// (8000 on a Class 08), then sim returns 0 and canisters stop being consumed.
 				if (theTank.fill(add, false) >= 1000) {
@@ -195,25 +195,25 @@ public abstract class DieselTrain extends Locomotive {
 			}
 			if(drain==null && cartLinked1 instanceof LiquidTank && !(cartLinked1 instanceof EntityBUnitEMDF7) && !(cartLinked1 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
 				if (getFluid() == null) {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.DIESEL, 100), true);
+					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
 					if (drain == null){
-						drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.REFINED_FUEL, 50), true);
+						drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
 					}
 				} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.DIESEL, 100), true);
+					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
 				} else {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.REFINED_FUEL, 50), true);
+					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
 				}
 			} else if (drain==null && cartLinked2 instanceof LiquidTank && !(cartLinked2 instanceof EntityBUnitEMDF7) && !(cartLinked2 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
 				if (getFluid() == null) {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.DIESEL, 100), true);
+					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
 					if (drain == null){
-						drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.REFINED_FUEL, 50), true);
+						drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
 					}
 				} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.DIESEL, 100), true);
+					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
 				} else {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.REFINED_FUEL, 100), true);
+					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 100), true);
 				}
 			}
 			if (drain != null){

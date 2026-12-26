@@ -91,6 +91,7 @@ public class EntityBogie extends EntityMinecart {
 
 
 	private int turnProgress;
+	private double heading = Double.NaN;   // degrees, the way it last moved
     private double minecartX;
     private double minecartY;
     private double minecartZ;
@@ -452,36 +453,19 @@ public class EntityBogie extends EntityMinecart {
 					//applyDragAndPushForces();
 					limitSpeedOnTCRail();
 
-					if (ItemTCRail.isTCTurnTrack(tileRail)) {
-
-						int meta = tileRail.getFacing();
-
-					if (shouldIgnoreSwitch(tileRail, i, j, k, meta)) {
-						moveOnTCStraight(j, tileRail.getPos().getX(), tileRail.getPos().getZ(), tileRail.getFacing());
-					} else {
-						if (ItemTCRail.isTCTurnTrack(tileRail))
-							moveOnTC90TurnRail(j, tileRail.r, tileRail.cx, tileRail.cz);
-					}
-					
-					// shouldIgnoreSwitch(tileRail, i, j, k, meta);
-					// if (ItemTCRail.isTCTurnTrack(tileRail)) moveOnTC90TurnRail(i, j, k,
-					// tileRail.r, tileRail.cx, tileRail.cy, tileRail.cz, tileRail.getType(), meta);
-					}
-
-					if (ItemTCRail.isTCStraightTrack(tileRail)) {
-
+					// how it moved last: the line to follow over a crossing
+					double fromX = posX, fromZ = posZ;
+					if (ItemTCRail.isTCStraightTrack(tileRail)
+							|| ItemTCRail.isTCTurnTrack(tileRail) && shouldIgnoreSwitch(tileRail, i, j, k, tileRail.getFacing())) {
 						moveOnTCStraight(j, tileRail.getPos().getX(), tileRail.getPos().getZ(), tileRail.getFacing());
 					}
-
-					else if (ItemTCRail.isTCTwoWaysCrossingTrack(tileRail)) {
-
-					moveOnTCTwoWaysCrossing();
-					}
-
 					else if (ItemTCRail.isTCSlopeTrack(tileRail)) {
-
 						moveOnTCSlope(j, tileRail.getPos().getX(), tileRail.getPos().getZ(), tileRail.slopeAngle, tileRail.slopeHeight, tileRail.getFacing());
 					}
+					else {
+						RailMover.follow(this, tileRail, j, yOffset, heading, false);
+					}
+					if (Math.hypot(posX - fromX, posZ - fromZ) > 0.01) heading = Math.toDegrees(Math.atan2(posZ - fromZ, posX - fromX));
 			}
 			// this.func_145775_I(); // removed in 1.12.2
 			this.rotationPitch = 0.0F;
@@ -556,34 +540,6 @@ public class EntityBogie extends EntityMinecart {
 		}
 	}
 
-	private void moveOnTCTwoWaysCrossing() {
-		/*
-		 * Nitro-Note: Do we need all those shitty motionX and Z? We don't even
-		 * need something to parse to this function. setPosition is superflous since you can't place
-		 * trains down on 2 way crossings.
-		 */
-		 //this.posY = j;// + 0.2D;
-		//System.out.println(l);
-		//if(l==2||l==0)this.move(net.minecraft.entity.MoverType.SELF, motionX, 0.0D, 0.0D);
-		//if(l==1||l==3)this.move(net.minecraft.entity.MoverType.SELF, 0.0D, 0.0D, motionZ);
-		//if(Math.abs(motionX)>Math.abs(motionZ))System.out.println("X");
-		//if(Math.abs(motionZ)>Math.abs(motionX))System.out.println("Z");
-		
-		// #44/#34: this used move(), which sweeps the bounding box against the rail slabs. On a crossing the
-		// bogie sank onto the next rail block, hit it side-on and lost all its speed (the locomotive stalled or
-		// derailed, lost its front hitbox and pulled its wagons apart). Move the bogie along the track directly,
-		// like moveOnTCStraight does.
-		double norm = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
-		motionY = 0;
-		if (Math.abs(motionZ) > Math.abs(motionX)) {
-			this.motionX = 0.0D;
-			this.motionZ = Math.copySign(norm, this.motionZ);
-		} else {
-			this.motionX = Math.copySign(norm, this.motionX);
-			this.motionZ = 0.0D;
-		}
-		this.setPosition(this.posX + this.motionX, this.posY, this.posZ + this.motionZ);
-	}
 	private void moveOnTCSlope(int j, double cx, double cz, double slopeAngle, double slopeHeight, int meta) {
 
 		posY = j + 0.5;
@@ -625,35 +581,6 @@ public class EntityBogie extends EntityMinecart {
 		}
 	}
 
-	private void moveOnTC90TurnRail(int j,double r, double cx, double cz){
-		posY = j;// + 0.2;
-		double cpx = posX - cx;
-		double cpz = posZ - cz;
-		double cp_norm = Math.sqrt(cpx * cpx + cpz * cpz);
-
-		double vnorm = Math.sqrt(motionX * motionX + motionZ * motionZ);
-
-		double vx2 = -(cpz/cp_norm) * vnorm;//-v
-		double vz2 = (cpx/cp_norm) * vnorm;//u
-
-		double px2_cx = (posX + motionX) - cx;
-		double pz2_cz = (posZ + motionZ) - cz;
-
-		double p2_c_norm = Math.sqrt((px2_cx * px2_cx) + (pz2_cz * pz2_cz));
-
-		double p_corr_x = cx + ((cpx / cp_norm) * r);
-		double p_corr_z = cz + ((cpz / cp_norm) * r);
-
-		setPosition(p_corr_x, posY + yOffset, p_corr_z);
-
-		// #27: same tangent-direction fix as EntityRollingStock.moveOnTC90TurnRail (per-axis copySign
-		// could mirror one axis for a tick).
-		if (vx2 * motionX + vz2 * motionZ < 0) {
-			vx2 = -vx2;
-			vz2 = -vz2;
-		}
-		this.move(net.minecraft.entity.MoverType.SELF, motionX = vx2, 0.0D, motionZ = vz2);
-	}
 	private boolean shouldIgnoreSwitch(TileTCRail tile, int i, int j, int k, int meta) {
 		if (tile != null
 				&& (tile.getType().equals(TrackTypes.MEDIUM_RIGHT_TURN.getLabel())

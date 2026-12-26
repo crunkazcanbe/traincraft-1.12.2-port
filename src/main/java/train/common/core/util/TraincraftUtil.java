@@ -107,24 +107,15 @@ public class TraincraftUtil{
 
         // #25: the seat follows the SAME yaw the renderer turned the model by (client: the value
         // RenderRollingStock stored in seatYaw; server: serverRealRotation, which is what gets synced
-        // to the client for that render). Wagons keep rotationYaw.
-        boolean loco = transport instanceof Locomotive;
-        float basis = !loco ? transport.rotationYaw
-                : (transport.world.isRemote && !Float.isNaN(transport.seatYaw)) ? transport.seatYaw : transport.serverRealRotation;
+        // to the client for that render).
+        float basis = transport.world.isRemote && !Float.isNaN(transport.seatYaw) ? transport.seatYaw : transport.serverRealRotation;
+        // #25: Traincraft's seat distances are measured along (-sin, cos) of that yaw for locomotives (upstream
+        // updateRider used cos/sin(yaw + 90)). #48: a wagon's yaw IS the way it points, so along the car is 90 degrees
+        // less; measured across the car instead, the GS4 coaches' half block put the passenger through the wall.
+        if (!(transport instanceof Locomotive)) basis -= 90.0F;
         double rr = Math.toRadians(basis);
-        double dx, dz;
-        if (loco) {
-            // #25: Traincraft's seat distances are measured along (-sin, cos) of that yaw (upstream
-            // updateRider used cos/sin(yaw + 90)); the 4.5.x code had this flipped, which put the
-            // driver at the wrong end of the loco ("at the rear instead of the cab").
-            dx = -dist * Math.sin(rr) + side * Math.cos(rr);
-            dz =  dist * Math.cos(rr) + side * Math.sin(rr);
-        } else {
-            double th = Math.toRadians(90.0 - basis);
-            double c = Math.cos(th), s = Math.sin(th);
-            dx =  dist * c + side * s;
-            dz = -dist * s + side * c;
-        }
+        double dx = -dist * Math.sin(rr) + side * Math.cos(rr);
+        double dz =  dist * Math.cos(rr) + side * Math.sin(rr);
         // #25: no slope term. The model is not pitched by the renderer, and the synced pitch is
         // noisy on flat track (front bogie a few cm higher/lower than the body), so tan(pitch)*dist
         // bounced the rider up and down while driving.

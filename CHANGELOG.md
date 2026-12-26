@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.5.13-1.12.2 - 2026-12-26
+
+**Trains stay together and facing forward on every kind of track.** The front bogie of a locomotive is a separate, invisible entity with its own copy of the movement code. That copy had no curved slopes, diagonals or diamond crossings, so on those pieces the bogie stood still while the locomotive drove past it. The body and the bogie now share one piece of code that follows the line of the track.
+
+- **Fixed (#51): 45-degree turns.** Locomotives turned round and stopped where the turn meets the diagonal. All four sizes, left and right, embedded too.
+- **Fixed (#49): curved slopes.** Locomotives turned round and pulled away from their train, going up and down. Slow cars could also turn end for end on a curve when they rocked back a little.
+- **Fixed (#46): derailing at low speed on the 32x32 turn (and other large turns).** Cars bumped into the collision boxes of the track they were running on, which counted as "hit an obstruction". Only blocks that are not track count as an obstacle on curves now. The speed limits for curves have not changed.
+- **Fixed (#42): the diagonal side of the Medium 45 Degree Switch.** Trains stopped dead at the end of the switch when a diagonal track followed.
+- **Fixed (#44): the other crossings.** Diamond, double diamond, diagonal and four-way crossings had the same bogie problem. The 90-degree crossing was already fixed in 4.5.10.
+- **Fixed (#50): derailed trains floated above the ground.** They now rest on it, upright or on their side.
+- **Fixed (#48): passengers sat half a block to the side in the GS4 coaches**, partly outside the car. The MILW and Rheingold coaches and the GWR brake van had the same fault.
+- **Fixed (#47): dyeing a train used two dyes instead of one.**
+- **Changed (#34): the Rerailing Frogs put a locomotive back the way it was lying** on a crossing, a curve or a diagonal, instead of along the direction the piece was placed in.
+- **Should fix a crash at startup with Railcraft** when another mod registers its own "diesel" fluid. This one was not tested with Railcraft again; please tell me if you still see it.
+
+**Still open:** a train that bumps very slowly (about 15 km/h) into a parked wagon can, in rare cases, get a broken position and disappear. Older versions have this too.
+
+Existing worlds and trains keep working; nothing needs to be placed again.
+
+Thanks to @happyburger23 for the very careful reports!
+
 ## 4.5.10-1.12.2 - 2026-12-16
 
 - **Fixed (#41): train paint (livery) was lost after rejoining.** The server saved the livery, but the client never read it back when you joined again, so every train showed its default paint. The saved colour is used now.

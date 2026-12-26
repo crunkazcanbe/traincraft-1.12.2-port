@@ -49,6 +49,11 @@ public class LiquidManager {
 		return instance;
 	}
 
+	/** The registered fluid named like ours: in big packs another mod may own "diesel"; a FluidStack of our own
+	 *  unregistered instance has no registry delegate and NPEs in every mod that compares it. */
+	public static Fluid diesel() { Fluid f = FluidRegistry.getFluid(DIESEL.getName()); return f != null ? f : DIESEL; }
+	public static Fluid refinedFuel() { Fluid f = FluidRegistry.getFluid(REFINED_FUEL.getName()); return f != null ? f : REFINED_FUEL; }
+
 	public static void registerFluidBlock(BlockTraincraftFluid block){
 		// Block registration handled via registry events in 1.12.2
 	}
@@ -112,9 +117,9 @@ public class LiquidManager {
 	public static FluidStack[] dieselFilter() {
 		FluidStack[] fuels = new FluidStack[4];
 		if (DIESEL != null)
-			fuels[0] = new FluidStack(DIESEL, 1);
+			fuels[0] = new FluidStack(diesel(), 1);
 		if (REFINED_FUEL != null)
-			fuels[1] = new FluidStack(REFINED_FUEL, 1);
+			fuels[1] = new FluidStack(refinedFuel(), 1);
 		if (biofuel != null)
 			fuels[2] = new FluidStack(biofuel, 1);
 		if (bioDiesel != null)

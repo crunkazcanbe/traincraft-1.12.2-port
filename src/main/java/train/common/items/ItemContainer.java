@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.wrappers.FluidBucketWrapper;
 import train.common.api.LiquidManager;
@@ -39,8 +40,11 @@ public class ItemContainer extends ItemPart {
 
 	/** Canister fluid (1000 mB) or null for the empty canister. */
 	public static Fluid fluidOf(Item item) {
-		if (item == ItemIDs.diesel.item) return LiquidManager.DIESEL;
-		if (item == ItemIDs.refinedFuel.item) return LiquidManager.REFINED_FUEL;
+		// null until registered: other mods (Railcraft) scan every fluid container before our init runs
+		// the REGISTERED instance: in big packs another mod owns "diesel", and a FluidStack of our own
+		// unregistered instance has no registry delegate (NPE in any mod that compares it, e.g. Railcraft init)
+		if (item == ItemIDs.diesel.item) return FluidRegistry.getFluid(LiquidManager.DIESEL.getName());
+		if (item == ItemIDs.refinedFuel.item) return FluidRegistry.getFluid(LiquidManager.REFINED_FUEL.getName());
 		return null;
 	}
 

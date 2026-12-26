@@ -29,6 +29,7 @@ import net.minecraftforge.fluids.FluidTank;
 import train.common.api.*;
 import train.common.core.handlers.ConfigHandler;
 import train.common.core.handlers.TrainsDamageSource;
+import train.common.items.ItemTCRail;
 import train.common.library.BlockIDs;
 import train.common.tile.TileTCRail;
 import train.common.tile.TileTCRailGag;
@@ -753,7 +754,15 @@ public final class Wreck {
             TileTCRailGag g = (TileTCRailGag) te;
             te = w.getTileEntity(new BlockPos(g.originX, g.originY, g.originZ));
         }
-        if (te instanceof TileTCRail) return (((TileTCRail) te).getFacing() % 2 == 0) ? 0 : 90;
+        if (te instanceof TileTCRail) {
+            TileTCRail t = (TileTCRail) te;
+            // #34: a crossing runs both ways: keep the way the car lies (it used to be put back across its own train)
+            if (ItemTCRail.isTCTwoWaysCrossingTrack(t) || ItemTCRail.isTCDiagonalCrossingTrack(t)) return Float.NaN;
+            if (ItemTCRail.isTCDiagonalStraightTrack(t)) return t.getFacing() % 2 == 0 ? 45 : -45;
+            if (t.r > 0 && (ItemTCRail.isTCTurnTrack(t) || ItemTCRail.isTCCurvedSlopeTrack(t)))
+                return (float) Math.toDegrees(Math.atan2(p.getZ() + 0.5 - t.cz, p.getX() + 0.5 - t.cx));
+            return t.getFacing() % 2 == 0 ? 0 : 90;
+        }
         IBlockState st = w.getBlockState(p);
         if (st.getBlock() instanceof BlockRailBase) {
             BlockRailBase.EnumRailDirection d = ((BlockRailBase) st.getBlock()).getRailDirection(w, p, st, null);

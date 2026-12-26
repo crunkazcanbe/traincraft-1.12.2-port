@@ -111,6 +111,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	public float anglePitchClient;
 	public float serverRealRotation;
 	private float previousServerRealRotation;
+	private boolean headingKnown;   // previousServerRealRotation is from a tick of this session
 	public boolean isServerInReverse = false;
 	private int motionXClient = 0;
 	private int motionZClient = 0;
@@ -987,7 +988,10 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		//this.rotationPitch = 0.0F;
 		//System.out.println(Math.sqrt(d6*d6+d7*d7));
 		if (d6 * d6 + d7 * d7 > 0.0001D) {
-			this.rotationYaw = (TraincraftUtil.atan2degreesf(d7, d6));
+			// on Traincraft track the way it is going is the way the track runs (the movers leave that in motionX/Z); its
+			// step can point sideways where a switch's curve meets the straight a tenth of a block off
+			boolean alongTrack = (l == BlockIDs.tcRail.block || l == BlockIDs.tcRailGag.block) && motionX * motionX + motionZ * motionZ > 0.0001D;
+			this.rotationYaw = alongTrack ? TraincraftUtil.atan2degreesf(-motionZ, -motionX) : TraincraftUtil.atan2degreesf(d7, d6);
 			if (this.isClientInReverse) {
 				this.rotationYaw += 180.0F;
 			}
@@ -1026,7 +1030,12 @@ public abstract class EntityRollingStock extends AbstractTrains {
 
 			this.previousServerRealRotation = this.rotationYaw;
 
-			if (delta < -179.0F || delta > 179.0F) { // if (delta > 170.0F || delta < 190.0F) {
+			// #49/#51: starting back the way it came is 180 degrees only on straight track; on a curve the track itself
+			// turns a little in the same tick, and at 178 the car turned end for end. No car turns past 120 in a tick.
+			// (Not on the first tick: that compares with nothing.)
+			float reversed = headingKnown ? 120.0F : 179.0F;
+			headingKnown = true;
+			if (delta < -reversed || delta > reversed) { // if (delta > 170.0F || delta < 190.0F) {
 
 				this.rotationYaw += 180.0F;
 				this.isServerInReverse = !this.isServerInReverse;
@@ -1148,6 +1157,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 
 	boolean flag,flag1;
 	public void updateOnTrack(int i, int j, int k, Block l) {
+		collidedHorizontally = false;   // only what happens this tick counts (Wreck: "hit an obstruction")
 		if (canUseRail() && (l instanceof BlockRailBase)) {
 
 			Vec3d vec3d = func_514_g(posX, posY, posZ);
@@ -1325,53 +1335,11 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			//j+=0.2;
 
 			//System.out.println(tile.getType());
-			if (ItemTCRail.isTCTurnTrack(tile)) {
-
-				if (bogieLoco != null) {
-					if (!bogieLoco.isOnRail()) {
-						this.unLink();
-						moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), (tile.getFacing() + 1) % 4);
-					} else {
-						int meta = tile.getFacing();
-						if (shouldIgnoreSwitch(tile, i, j, k, meta)) {
-							moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), meta);
-						} else {
-							if (ItemTCRail.isTCTurnTrack(tile))
-								moveOnTC90TurnRail(i, j, k, tile.r, tile.cx, tile.cz);
-						}
-						// shouldIgnoreSwitch(tile, i, j, k, meta);
-						// if (ItemTCRail.isTCTurnTrack(tile)) moveOnTC90TurnRail(i, j, k, r, cx, cy,
-						// cz, tile.getType(), meta);
-					}
-				} else {
-					int meta = tile.getFacing();
-					if (shouldIgnoreSwitch(tile, i, j, k, meta)) {
-						moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), meta);
-					} else {
-						if (ItemTCRail.isTCTurnTrack(tile))
-							moveOnTC90TurnRail(i, j, k, tile.r, tile.cx, tile.cz);
-					}
-				}
-			}
-			if (ItemTCRail.isTCStraightTrack(tile)) {
+			// (a front bogie off the rail used to uncouple the train and shove the body straight on here; a real
+			// derailment is Wreck's job)
+			if (ItemTCRail.isTCTurnTrack(tile) && shouldIgnoreSwitch(tile, i, j, k, tile.getFacing())) {
 				moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing());
-			}
-			if (ItemTCRail.isTCSlopeTrack(tile)) {
-				moveOnTCSlope(j, tile.getPos().getX(), tile.getPos().getZ(), tile.slopeAngle, tile.getFacing());
-			}
-			if (ItemTCRail.isTCTwoWaysCrossingTrack(tile)) {
-				moveOnTCTwoWaysCrossing(i, j, k, tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(), tile.getFacing());
-			}
-			if (ItemTCRail.isTCDiagonalCrossingTrack(tile)) {
-				moveOnTCDiamondCrossing(i, j, k, tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(), tile.getFacing());
-			}
-			if (ItemTCRail.isTCDiagonalStraightTrack(tile)) {
-				moveOnTCDiagonal(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing(), tile.getRailLength());
-			}
-			if (ItemTCRail.isTCCurvedSlopeTrack(tile)) {
-				moveOnTCCurvedSlope(i, j, k, tile.r, tile.cx, tile.cz, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing(), 1, tile.slopeAngle);
-			}
-
+			} else moveOnTCRail(tile, i, j, k);
 		}
 		else if (l == BlockIDs.tcRailGag.block) {
 			//applyDragAndPushForces();
@@ -1381,24 +1349,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			//if(world.getBlockTileEntity(tileGag.originX, tileGag.originY, tileGag.originZ)==null || !(world.getBlockTileEntity(tileGag.originX, tileGag.originY, tileGag.originZ) instanceof TileTCRail))return;
 			if (tileGag!=null && world.getTileEntity(new net.minecraft.util.math.BlockPos(tileGag.originX, tileGag.originY, tileGag.originZ)) instanceof TileTCRail) {
 				TileTCRail tile = (TileTCRail) world.getTileEntity(new net.minecraft.util.math.BlockPos(tileGag.originX, tileGag.originY, tileGag.originZ));
-				//System.out.println(tile.getType());
-				if (ItemTCRail.isTCTurnTrack(tile)) {
-					moveOnTC90TurnRail(i, j, k, tile.r, tile.cx, tile.cz);
-				}
-				if (ItemTCRail.isTCStraightTrack(tile)) {
-					moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing());
-				}
-				if (ItemTCRail.isTCSlopeTrack(tile)) {
-					moveOnTCSlope(j, tile.getPos().getX(), tile.getPos().getZ(), tile.slopeAngle, tile.getFacing());
-				}
-				if (ItemTCRail.isTCDiagonalStraightTrack(tile)) {
-					moveOnTCDiagonal(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing(), tile.getRailLength());
-				} else if (ItemTCRail.isTCDiagonalCrossingTrack(tile)) {
-					moveOnTCDiamondCrossing(i, j, k, tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(), tile.getFacing());
-				}
-				if (ItemTCRail.isTCCurvedSlopeTrack(tile)) {
-					moveOnTCCurvedSlope(i, j, k, tile.r, tile.cx, tile.cz, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing(), 1, tile.slopeAngle);
-				}
+				moveOnTCRail(tile, i, j, k);
 			}
 		}
 		else {
@@ -1412,6 +1363,17 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			super.onUpdate();
 		}
 
+	}
+
+	private void moveOnTCRail(TileTCRail tile, int i, int j, int k) {
+		if (ItemTCRail.isTCStraightTrack(tile)) {
+			moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing());
+		} else if (ItemTCRail.isTCSlopeTrack(tile)) {
+			moveOnTCSlope(j, tile.getPos().getX(), tile.getPos().getZ(), tile.slopeAngle, tile.getFacing());
+		} else {
+			if (ItemTCRail.isTCTurnTrack(tile) || ItemTCRail.isTCCurvedSlopeTrack(tile)) Wreck.onCurve(this, tile.r, tile.cx, tile.cz);
+			RailMover.follow(this, tile, j, yOffset, rotationYaw, true);
+		}
 	}
 
 	private boolean shouldIgnoreSwitch(TileTCRail tile, int i, int j, int k, int meta) {
@@ -1584,200 +1546,6 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		// updateRiderPosition() removed in 1.12.2 - handled by entity tick
 	}
 
-	protected void moveOnTC90TurnRail(int i, int j, int k, double r, double cx, double cz) {
-		Wreck.onCurve(this, r, cx, cz);
-		//System.out.println("curve");
-		posY = j;
-		double cpx = posX - cx;
-		double cpz = posZ - cz;
-		double cp_norm = Math.sqrt(cpx * cpx + cpz * cpz);
-
-		norm = Math.sqrt(motionX * motionX + motionZ * motionZ);
-
-		double vx2 = -(cpz / cp_norm) * norm;//-v
-		double vz2 = (cpx / cp_norm) * norm;//u
-
-		// #27: pick the tangent direction that points the way the car is going (dot product with its
-		// motion). The old code chose the sign of X and Z separately, so wherever one of them was
-		// near zero (and the coupler spring nudged the motion) it could pick the mirrored direction
-		// for a tick: the car stepped off the arc and was snapped back = wagons wiggling on curves.
-		if (vx2 * motionX + vz2 * motionZ < 0) {
-			vx2 = -vx2;
-			vz2 = -vz2;
-		}
-
-		setPosition(cx + ((cpx / cp_norm) * r), posY + yOffset-this.ySize, cz + ((cpz / cp_norm) * r));
-
-		move(net.minecraft.entity.MoverType.SELF,vx2, 0.0D, vz2);
-
-		motionX = vx2;
-		motionZ = vz2;
-
-	}
-
-	protected void moveOnTCTwoWaysCrossing(int i, int j, int k, double cx, double cy, double cz, int meta) {
-		// #34: this only set posY (j+0.1), which move() ignores - it sweeps the bounding box - so on the crossing
-		// nothing held the car at rail height. It sank onto the 0.125-high rail slabs, ran into the next rail block
-		// side-on and, above ~20 km/h, "hit an obstruction" and derailed. Sweep it clear of the slabs (as
-		// moveOnTCStraight's first setPosition does), then settle it at the straight-track height.
-		motionY = 0;
-		setPosition(posX, j + yOffset + this.ySize + 0.5, posZ);
-		if (!(this instanceof Locomotive)) {
-			int l = MathHelper.floor((double)serverRealRotation * 4.0F / 360.0F + 0.5D) & 3;
-			//System.out.println(l);
-			if (l == 2 || l == 0){
-				move(net.minecraft.entity.MoverType.SELF,motionX, 0.0D, 0.0D);
-			} else {
-				move(net.minecraft.entity.MoverType.SELF,0.0D, 0.0D, motionZ);
-			}
-		}
-		else {
-			int l = MathHelper.floor((double)rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-			//System.out.println(l);
-			if (l == 2 || l == 0){
-				move(net.minecraft.entity.MoverType.SELF,motionX, 0.0D, 0.0D);
-			}
-			else {
-				move(net.minecraft.entity.MoverType.SELF,0.0D, 0.0D, motionZ);
-			}
-			//move(net.minecraft.entity.MoverType.SELF,motionX, 0.0D, motionZ);
-		}
-		setPosition(posX, j + yOffset + this.ySize, posZ);
-	}
-
-	private void moveOnTCDiagonal(int i, int j, int k, double cx, double cz, int meta, double length) {
-
-		double Y_OFFSET = 0.2;
-		double X_OFFSET = 0.5;
-		double Z_OFFSET = 1.5;
-		posY = j + Y_OFFSET;
-		if (length == 0) {
-			length = 1;
-		}
-		double exitX = 0;
-		double exitZ = 0;
-		double directionX;
-		double directionZ;
-		double diagNorm = Math.sqrt(motionX * motionX + motionZ * motionZ);
-		double distanceNorm;
-
-		if (meta == 6) {
-			exitX = (motionX > 0) ? cx + length + X_OFFSET : cx - X_OFFSET;
-			exitZ = (motionX > 0) ? cz - length + X_OFFSET : cz + Z_OFFSET;
-		} else if (meta == 4) {
-			exitX = (motionX > 0) ? cx + Z_OFFSET : cx - (length - X_OFFSET);
-			exitZ = (motionX > 0) ? cz - X_OFFSET : cz + (length + X_OFFSET);
-		} else if (meta == 5) {
-			exitX = (motionX > 0) ? cx + Z_OFFSET : cx - (length + X_OFFSET);
-			exitZ = (motionX > 0) ? cz + Z_OFFSET : cz - (length + X_OFFSET);
-		} else if (meta == 7) {
-			exitX = (motionX > 0) ? cx + (length + X_OFFSET) : cx - X_OFFSET;
-			exitZ = (motionX > 0) ? cz + (length + X_OFFSET) : cz - X_OFFSET;
-		}
-
-		directionX = exitX - posX;
-		directionZ = exitZ - posZ;
-		distanceNorm = Math.sqrt(directionX * directionX + directionZ * directionZ);
-		motionX = (directionX / distanceNorm) * diagNorm;
-		motionZ = (directionZ / distanceNorm) * diagNorm;
-		net.minecraft.util.math.AxisAlignedBB offsetBB = getEntityBoundingBox().offset(Math.copySign(motionX, this.motionX), 0, Math.copySign(motionZ, this.motionZ));
-		if (!world.getCollisionBoxes(this, offsetBB).isEmpty()) return;
-		setEntityBoundingBox(offsetBB);
-		this.posX = (offsetBB.minX + offsetBB.maxX) / 2.0D;
-		this.posY = offsetBB.minY + this.yOffset - this.ySize;
-		this.posZ = (offsetBB.minZ + offsetBB.maxZ) / 2.0D;
-
-	}
-
-	private void moveOnTCCurvedSlope(int i, int j, int k, double r, double cx, double cz, int tilex, int tilez, int meta, double slopeHeight, double slopeAngle) {
-		Wreck.onCurve(this, r, cx, cz);
-		double newTilex = tilex;
-		double newTilez = tilez;
-		if (meta == 2) {
-			newTilez += 1;
-			newTilex += 0.5;
-		}
-		if (meta == 0) {
-			newTilex += 0.5;
-		}
-		if (meta == 1) {
-			newTilex += 1;
-			newTilez += 0.5;
-		}
-		if (meta == 3) {
-			newTilez += 0.5;
-		}
-		double cpx = posX - cx;
-		double cpz = posZ - cz;
-		double tpx = newTilex - posX;
-		double tpz = newTilez - posZ;
-
-		double tpnorm = Math.sqrt(tpx * tpx + tpz * tpz);
-
-		double cp_norm = Math.sqrt(cpx * cpx + cpz * cpz);
-		double vnorm = Math.sqrt(motionX * motionX + motionZ * motionZ);
-
-		double norm_cpx = cpx / cp_norm; //u
-		double norm_cpz = cpz / cp_norm; //v
-
-		double vx2 = -norm_cpz * vnorm;//-v
-		double vz2 = norm_cpx * vnorm;//u
-
-		double px2 = posX + motionX;
-		double pz2 = posZ + motionZ;
-
-		double px2_cx = px2 - cx;
-		double pz2_cz = pz2 - cz;
-
-		double p2_c_norm = Math.sqrt((px2_cx * px2_cx) + (pz2_cz * pz2_cz));
-
-		double px2_cx_norm = px2_cx / p2_c_norm;
-		double pz2_cz_norm = pz2_cz / p2_c_norm;
-
-		double px3 = cx + (px2_cx_norm * r);
-		double pz3 = cz + (pz2_cz_norm * r);
-
-		double signX = px3 - posX;
-		double signZ = pz3 - posZ;
-
-		vx2 = Math.copySign(vx2, signX);
-		vz2 = Math.copySign(vz2, signZ);
-
-		double p_corr_x = cx + ((cpx / cp_norm) * r);
-		double p_corr_z = cz + ((cpz / cp_norm) * r);
-		motionX = vx2;
-		motionZ = vz2;
-
-		double newYPos = Math.abs(j + Math.min(1, (slopeAngle * Math.abs(tpnorm))) + yOffset + 0.34f);
-		setPosition(p_corr_x, newYPos, p_corr_z);
-		move(net.minecraft.entity.MoverType.SELF, vx2, 0, vz2);
-
-	}
-
-	protected void moveOnTCDiamondCrossing(int i, int j, int k, double cx, double cy, double cz, int meta) {
-
-		int l;
-		if ((this.bogieLoco == null)) {
-			l = MathHelper.floor(serverRealRotation * 8.0F / 360.0F + 0.5) & 7;
-		} else {
-			l = MathHelper.floor(rotationYaw * 8.0F / 360.0F + 0.5) & 7;
-
-		}
-		if (l == 0 || l == 4) {
-			move(net.minecraft.entity.MoverType.SELF, motionX, 0.0D, 0.0D);
-		} else if (l == 2 || l == 6) {
-			move(net.minecraft.entity.MoverType.SELF, 0.0D, 0.0D, motionZ);
-		} else if (l == 1) {
-			moveOnTCDiagonal(i, j, k, cx, cz, 5, 1);
-		} else if (l == 3) {
-			moveOnTCDiagonal(i, j, k, cx, cz, 6, 1);
-		} else if (l == 5) {
-			moveOnTCDiagonal(i, j, k, cx, cz, 7, 1);
-		} else if (l == 7) {
-			moveOnTCDiagonal(i, j, k, cx, cz, 4, 1);
-		}
-	}
-
 	public void limitSpeedOnTCRail() {
 		railMaxSpeed = 3;
 		maxSpeed = Math.min(railMaxSpeed, getMaxCartSpeedOnRail());
@@ -1934,6 +1702,9 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		net.minecraft.item.ItemStack wreckTool = entityplayer.getHeldItem(hand);
 		if (wreckTool.getItem() instanceof ItemRerailer || wreckTool.getItem() instanceof ItemBreakdownCrane)
 			return Wreck.useTool(this, entityplayer, wreckTool);
+		// #47: everything below works with the main hand. The cars' own overrides answer "no" to the client when a click
+		// was used up here (dye, key, paintbrush), so it sends the same click again for the off hand: two dyes gone.
+		if (hand == net.minecraft.util.EnumHand.OFF_HAND) return true;
 		boolean superResult = super.processInitialInteract(entityplayer, hand);
 		if (superResult){
 			return true;
@@ -2845,7 +2616,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	}
 
 	/** y of a straight or curved slope's rail bed at (x, z): the height the movement code lifts cars by, minus their ride height */
-	private static double slopeSurfaceY(TileTCRail t, double x, double z) {
+	static double slopeSurfaceY(TileTCRail t, double x, double z) {
 		int meta = t.getFacing();
 		double ox = t.getPos().getX(), oz = t.getPos().getZ();
 		if (ItemTCRail.isTCSlopeTrack(t)) {

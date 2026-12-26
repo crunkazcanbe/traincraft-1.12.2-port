@@ -119,11 +119,16 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		double var17 = cart.lastTickPosY + (cart.posY - cart.lastTickPosY) * time;
 		double var19 = cart.lastTickPosZ + (cart.posZ - cart.lastTickPosZ) * time;
 		float pitch = cart.prevRotationPitch + (cart.rotationPitch - cart.prevRotationPitch) * time;
-		Vec3d renderYVect = cart.yVector(var15, var17, var19);//only on TC rails
+		// #50: on track a car is drawn from the height of the rail block. Off it, y was still the entity's posY, which is
+		// its ride height (0.65) above the ground: every wreck floated. Draw a wreck from the bottom of its hitbox, also
+		// when it lies across a rail.
+		boolean wrecked = Wreck.state(cart) != Wreck.OK;
+		if (wrecked) y += cart.getEntityBoundingBox().minY - cart.posY;
+		Vec3d renderYVect = wrecked ? null : cart.yVector(var15, var17, var19);//only on TC rails
 		// PORT FIX: this was stubbed to null, so a train sitting on a rail never took its facing
 		// from the track and rendered sideways. renderY() gives the rail position at an offset
 		// along the track; sampling +/-0.3 gives the rail's direction -> the train's yaw.
-		Vec3d var23 = cart.renderY(var15, var17, var19, 0.0D);
+		Vec3d var23 = wrecked ? null : cart.renderY(var15, var17, var19, 0.0D);
 		if (var23 != null) {
 			Vec3d var25 = cart.renderY(var15, var17, var19, 0.3D);
 			Vec3d var26 = cart.renderY(var15, var17, var19, -0.3D);
@@ -221,7 +226,8 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 			}
 			if (rte instanceof train.common.tile.TileTCRail) {
 				// (curves are one origin tile + filler gags; the origin holds the curve's centre/radius)
-				if (((train.common.tile.TileTCRail) rte).r > 0 && train.common.items.ItemTCRail.isTCTurnTrack((train.common.tile.TileTCRail) rte)) {
+				if (((train.common.tile.TileTCRail) rte).r > 0 && (train.common.items.ItemTCRail.isTCTurnTrack((train.common.tile.TileTCRail) rte)
+						|| train.common.items.ItemTCRail.isTCCurvedSlopeTrack((train.common.tile.TileTCRail) rte))) {
 					curveTile = (train.common.tile.TileTCRail) rte;
 				}
 				int f = ((train.common.tile.TileTCRail) rte).getFacing();
@@ -327,6 +333,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 							+ "  var23null=" + (var23 == null) + "  glRotate(180-yaw)=" + (180.0F - yaw)
 							+ "  bogieLoco=" + (cart.bogieLoco != null));
 					}
+					cart.seatYaw = railYaw - 90.0F;   // #48
 					GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : railYaw) + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
 				cart.setRenderYaw(yaw);
 				cart.setRenderPitch(pitch);
@@ -361,7 +368,9 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 						newYaw = Math.abs(MathHelper.wrapDegrees(t - newYaw)) <= Math.abs(MathHelper.wrapDegrees(t2 - newYaw)) ? t : t2;
 					}
 				}
-				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : (cart.rotSynced ? curveYaw(newYaw + 90.0F, railYaw, railStraight) : railYaw))   /* #10: smooth in curves, exact on straights */ + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
+				float drawnYaw = cart.rotSynced ? curveYaw(newYaw + 90.0F, railYaw, railStraight) : railYaw;   // #10: smooth in curves, exact on straights
+				cart.seatYaw = drawnYaw - 90.0F;   // #48: seat the passenger by the same yaw the model is drawn with
+				GL11.glRotatef(conf("wagA", 90.0F) + conf("wagB", -1.0F) * ((int) conf("wagSrc", 4.0F) == 0 ? cart.rotationYaw : drawnYaw) + conf("off_" + cart.getClass().getSimpleName(), 0.0F), 0.0F, 1.0F, 0.0F);
 				cart.setRenderYaw(yaw);
 				cart.setRenderPitch(pitch);
 			}
@@ -410,15 +419,14 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		// Derailed (no track under the train): drop the body onto the ground and tip it over, so a
 		// train that ran off the end of the line reads as derailed instead of hovering at rail height.
 		// Live-tunable: derailDrop (blocks down), derailTilt (degrees of lean).
-		int wreckState = Wreck.state(cart);
-		if (wreckState != Wreck.OK) {
+		if (wrecked) {
 			// A wreck (Wreck): the body sits down in the ballast and leans / lies on its side, turning
 			// about the outer rail it fell over, so a tipped car rests on its flank instead of spinning round its middle.
 			// Live-tunable: wreckDrop, wreckPivot (half the car's width), wreckLift (how high its flank rests).
 			float roll = Wreck.renderRoll(cart, time);
 			float pivot = Math.copySign(conf("wreckPivot", 0.75F), roll);
 			float wk = Math.min(1F, Math.abs(roll) / 90F);
-			GL11.glTranslatef(0.0F, -conf("wreckDrop", 0.45F) + wk * conf("wreckLift", 0.1F), 0.0F);
+			GL11.glTranslatef(0.0F, -conf("wreckDrop", 0.45F) + wk * conf("wreckLift", -0.65F), 0.0F);
 			GL11.glTranslatef(0.0F, 0.0F, pivot);
 			GL11.glRotatef(roll, 1.0F, 0.0F, 0.0F);
 			GL11.glTranslatef(0.0F, 0.0F, -pivot);
