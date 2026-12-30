@@ -1,0 +1,1 @@
+tail cars | 0 | 25 | EntityLocoDieselBapGP7,EntityPassengerKVB_2300_B,EntityFreightHopperUS | S:40 VERY_LARGE_TURN:R S:40

@@ -254,32 +254,6 @@ public class ClientProxy extends CommonProxy {
 		return Minecraft.getMinecraft().player;
 	}
 
-	@Optional.Method(modid = "NotEnoughItems")
-	@Override
-	public void doNEICheck(ItemStack stack) {
-		if (Minecraft.getMinecraft().player != null) {
-			if(Loader.isModLoaded("Not Enough Items")) {
-				try {
-					Class neiApi = Class.forName("codechicken.nei.api.API");
-					Method hideItem = neiApi.getDeclaredMethod("hideItem", stack.getClass());
-					hideItem.invoke(null, stack);
-				} catch (ClassNotFoundException e) {
-					Traincraft.tcLog.log(Level.WARN, "Chicken core didn't have required class: Wrong version of the library or something is horribly wrong", e);
-				} catch (NoSuchMethodException e) {
-					Traincraft.tcLog.log(Level.WARN, "Chicken core didn't have required method: Wrong version of the library or something is horribly wrong", e);
-				} catch (SecurityException e) {
-					Traincraft.tcLog.log(Level.FATAL, "Something is horribly wrong", e);
-				} catch (IllegalAccessException e) {
-					Traincraft.tcLog.log(Level.FATAL, "Something is horribly wrong", e);
-				} catch (IllegalArgumentException e) {
-					Traincraft.tcLog.log(Level.WARN, "Chicken core had the method but it's signature was wrong: Wrong version of the library or something is horribly wrong", e);
-				} catch (InvocationTargetException e) {
-					Traincraft.tcLog.log(Level.WARN, "The method we called from Chicken core threw an exception", e);
-				}
-			}
-        }
-	}
-	
 	@Override
 	public float getJukeboxVolume() {
 		return Minecraft.getMinecraft().gameSettings.getSoundLevel(SoundCategory.RECORDS) * Minecraft.getMinecraft().gameSettings.getSoundLevel(SoundCategory.MASTER);

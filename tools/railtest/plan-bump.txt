@@ -1,0 +1,2 @@
+bump car | 0123 | 8,15,22 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 S:50 PARKED:45
+bump car, wagon loco | 0123 | 8,15,22 | EntityLocoDieselShunter,EntityPassengerBlue | S:30 S:50 PARKED:45

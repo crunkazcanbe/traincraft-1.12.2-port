@@ -5,30 +5,26 @@ import train.common.Traincraft;
 import train.common.core.plugins.PluginRailcraft;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class TrainModCore {
 	
-	private static Boolean rcVanillaRecipes = true;
-	
-	public static void readRailcraftConfig() {
-		File file = new File("./config/railcraft/railcraft.cfg");
-		try {
-			@SuppressWarnings("resource") Scanner scanner = new Scanner(new FileInputStream(file));
-			
+	/** Set in Railcraft's config by players who want plain vanilla-like rail recipes. Railcraft 12 calls the option
+	 *  vanillaStyleRecipes, older ones useAltRecipes; only the old name was read, so with a fresh Railcraft 12 our
+	 *  extra tracks had no recipes at all (and with an old config the game crashed on them, #53). */
+	private static boolean rcVanillaRecipes = false;
+
+	private static void readRailcraftConfig() {
+		File file = new File(Traincraft.configDirectory, "railcraft/railcraft.cfg");
+		if (!file.exists()) return;
+		try (Scanner scanner = new Scanner(file, "UTF-8")) {
 			while (scanner.hasNextLine()) {
 				String line = scanner.nextLine().trim();
-				
-				if (line.equals("B:useAltRecipes=true")) {
-					rcVanillaRecipes = true;
-				} else if (line.equals("B:useAltRecipes=false")) {
-					rcVanillaRecipes = false;
-				}
+				if (line.equals("B:useAltRecipes=true") || line.equals("B:vanillaStyleRecipes=true")) rcVanillaRecipes = true;
 			}
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+		} catch (IOException e) {
+			Traincraft.tcLog.warn("Cannot read Railcraft's config: " + e);
 		}
 	}
 

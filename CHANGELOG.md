@@ -1,5 +1,53 @@
 # Changelog
 
+## 4.5.14-1.12.2 - 2026-12-30
+
+**This version was checked as a whole, not only where a bug was reported.** A test program now goes through every train, every piece of track, every recipe and every menu, and it is in the repository (`tools/railtest`) so it can run before each release. It found a lot more than the four open reports.
+
+**The reports**
+- **Fixed (#52): crash at startup with Redstone Flux.** Our jar carried old 1.7.10 copies of the energy classes, and Redstone Flux refuses to start next to those. They are gone, together with old copies of the NEI, ComputerCraft and OpenComputers classes. Generators, electric locomotives and the energy track now use Forge's own energy system, which other 1.12.2 power mods understand.
+- **Fixed (#53): crash at startup with Railcraft.** The recipes for our extra tracks asked for Railcraft items by their old names. If a part is switched off in Railcraft's config, only that recipe is missing now. The same tracks lost their settings when a world was loaded, and some crashed the game when clicked without Railcraft: both fixed.
+- **Fixed (#54): the PKP EU07 stood with its middle on the rear bogie.** 52 models bring their own position, turn and size, and the game never asked for it. 24 more locomotives stood in the wrong place: Class 44 (sideways), DH643, GM6C, U18B, U23B, Dash 8-40 (all four), Krauss-Maffei, RSD-15, CF7 (both), C415 (two), Beep, SW1, SW1200, SW1500, Alco S-2, Skookum, the two ILM electrics and the GE 25-ton. For the same reason the U18B, the U23B, the Dash 8-40s, the BNSF gondola and the D&RGW caboose were drawn upside down, and the EU07 and the Skookum tender faced backwards.
+- **Fixed (#55): the Lava Tank Car had no texture.** Liveries numbered above 15 were ignored. That also hid 51 extra liveries on 13 trains (GP7, CF7, U18B, E7A, BR coaches and more). You can pick them with the paintbrush.
+
+**Also found and fixed: trains**
+- The body of the EMD F7A was invisible, only its bogies were drawn.
+- Opening the menu of the UK Tanker or the UK Shunting Tender crashed the game. They had a tank of size 0; now 36 and 5 buckets.
+- The Heavyweight Baggage car disappeared when the world was loaded again.
+- Eight tank cars lost the items in their slots when the world was loaded again.
+- Derailed flat cars fell through the ground, out of the world.
+- Coaches with a separate front bogie were placed across the track in two of the four directions.
+- Coupling cars that stood too close together threw them apart at over 100 km/h, often into a wreck. They now ease apart.
+- Some tail cars shook behind the locomotive until they jumped off the track.
+- A slow bump into a parked car, running north or south, could make the train disappear (listed as open in 4.5.13).
+- Trains, tank cars, tenders and the diesel generator now take fluids from tanks and pipes of other mods, which never worked on 1.12.2. Fuel cans of other mods are given back empty instead of being swallowed. A running diesel also takes fuel from the tank car coupled to it; it never did.
+
+**Also found and fixed: track and recipes**
+- The embedded 29x29 turn could not be placed at all.
+- The 29x29 left turn facing west threw trains off sideways. Pieces you have already laid are repaired when the world loads.
+- At walking pace a train could throw a switch over under itself, and then run straight on or hop sideways.
+- In worlds with nothing at 0, 0, 0 (the End, void worlds) long track pieces could not be placed properly, and breaking one could remove the block at 0, 0, 0.
+- The three ballast slopes gave gravel slopes, Flint and Steel in the train workbench did not work, and the paintable driver jacket could not be crafted.
+
+**What was checked**
+- All 502 locomotives and cars, in all four directions: placed, coupled, pulled around a curve and back; then livery, menu, slots, fuel and tank, saving and loading, and derailed on the ground. Every one was drawn and measured, and I looked at the pictures.
+- Every track piece that can be placed, raised and embedded, left and right, in all four directions: a locomotive with two wagons over it and back, slowly and at 40 km/h.
+- All 666 recipes, all machines, and every menu, opened in the game.
+- A server on regular Forge and on Cleanroom with Redstone Flux, CoFH Core, Thermal Expansion, Railcraft 12.1.0-beta-8, IC2, BuildCraft, Immersive Engineering and JEI, one at a time and all together. The game itself was started with all of them on regular Forge, and a world was played with all of them except Thermal Expansion on both.
+- Trains parked with 4.5.13 were found and driven with this version.
+
+**Not checked or still open**
+- Play over a network with several people, and trains longer than three vehicles.
+- Cleanroom with Thermal Expansion: the CodeChickenLib it needs (3.2.3.358) does not start on Java 25, which has nothing to do with Traincraft.
+- Backing slowly (6 km/h) out of the side of a Very Large Switch, a car can still hop half a block sideways for a moment. It stays on the track.
+- The 1x1 turn is a right angle in one block; long cars swing around it. A medium turn or switch still derails a train above about 33 km/h, on purpose.
+- The train control blocks for ComputerCraft and OpenComputers have never worked in the 1.12.2 port and still do not.
+- 18 trains have no recipe, the same as in 1.7.10. They are in the creative menu.
+
+Existing worlds and trains keep working; nothing needs to be placed again. One thing can look different: trains that were drawn in the wrong place now stand where they belong, and the EU07 faces the other way.
+
+Thanks to everyone who reported these.
+
 ## 4.5.13-1.12.2 - 2026-12-26
 
 **Trains stay together and facing forward on every kind of track.** The front bogie of a locomotive is a separate, invisible entity with its own copy of the movement code. That copy had no curved slopes, diagonals or diamond crossings, so on those pieces the bogie stood still while the locomotive drove past it. The body and the bogie now share one piece of code that follows the line of the track.

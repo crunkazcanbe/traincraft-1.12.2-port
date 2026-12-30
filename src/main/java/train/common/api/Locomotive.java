@@ -139,7 +139,6 @@ public abstract class Locomotive extends EntityRollingStock implements IInventor
     public String connectingUUID = "";
 
     public boolean enforceSpeedLimits = true;
-    public TileEntity[] blocksToCheck;
     public boolean stationStop = false;
     /**
      * state of the loco

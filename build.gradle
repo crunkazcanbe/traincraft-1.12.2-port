@@ -3,7 +3,7 @@ plugins {
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
 }
 
-version = '4.5.13-1.12.2'
+version = '4.5.14-1.12.2'
 group = "traincraft"
 base { archivesName.set("Traincraft") }
 
@@ -76,4 +76,10 @@ tasks.withType(JavaCompile).configureEach {
     options.fork = true
     options.forkOptions.memoryMaximumSize = '4g'
     options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+// Parts of the ComputerCraft and OpenComputers APIs, only to compile against. They must not go into the jar (#52: a mod
+// that finds an old copy of its API in somebody else's jar refuses to start, or crashes later).
+tasks.named('jar') {
+    exclude 'dan200/**', 'li/cil/**'
 }

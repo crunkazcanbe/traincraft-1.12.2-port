@@ -576,7 +576,7 @@ public abstract class AbstractTrains extends EntityMinecart implements IEntityAd
 			case 101:
 				return "Full";
 			default:
-				return "" + i;
+				return i > 15 ? "Skin" + i : "" + i;
 		}
 	}
 
@@ -624,7 +624,7 @@ public abstract class AbstractTrains extends EntityMinecart implements IEntityAd
 				// for c62_front_-1.png and rendered untextured. Black is index 0 and is the
 				// default every colourable train ships -- ModelD51Tender already hardcodes
 				// "..._black.png" for exactly this reason.
-				return getColor() < 0 ? "Black" : "" + getColor();
+				return getColor() < 0 ? "Black" : getColorAsString(getColor());
 		}
 	}
 

@@ -1,0 +1,82 @@
+turn32 R | 0123 | 20,45,90 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:30 TURN_32X32:R S:30
+turn32 L | 0 | 20,45,90 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:30 TURN_32X32:L S:30
+cross | 0123 | 20,45,90 | EntityLocoElectricVL10,EntityFreightHopperUS,EntityFreightHopperUS | S:30 TWO_WAYS_CROSSING S:30
+cslope L | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+cslope XL | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+t45 M | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_TURN:R S:30
+t45 L | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_45DEGREE_TURN:R S:30
+sw45 | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_SWITCH:R:div S:30
+straight | 0123 | 45,200 | EntityLocoElectricVL10,EntityFreightHopperUS | S:80
+slope | 0123 | 20,45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SLOPE_DYNAMIC S:30
+turn MEDIUM R | 02 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_TURN:R S:30
+t45 MEDIUM R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_TURN:R S:30
+turn LARGE R | 02 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_TURN:R S:30
+t45 LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_45DEGREE_TURN:R S:30
+turn VERY_LARGE R | 02 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_TURN:R S:30
+t45 VERY_LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_45DEGREE_TURN:R S:30
+turn SUPER_LARGE R | 02 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_TURN:R S:30
+t45 SUPER_LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_45DEGREE_TURN:R S:30
+cslope LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+emb cslope LARGE R | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+cslope VERY_LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+emb cslope VERY_LARGE R | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_VERY_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+cslope SUPER_LARGE R | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+emb cslope SUPER_LARGE R | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_SUPER_LARGE_CURVED_SLOPE_DYNAMIC:R S:30
+switch MEDIUM R div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_SWITCH:R:div S:30
+switch MEDIUM R str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_SWITCH:R S:30
+switch LARGE R div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_SWITCH:R:div S:30
+switch LARGE R str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_SWITCH:R S:30
+switch VERY_LARGE R div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_SWITCH:R:div S:30
+switch VERY_LARGE R str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_SWITCH:R S:30
+sw45 R div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_SWITCH:R:div S:30
+sw45 R str | 01 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_SWITCH:R S:30
+parallel SMALL R | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SMALL_PARALLEL_CURVE:R S:30
+parallel MEDIUM R | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_PARALLEL_CURVE:R S:30
+parallel LARGE R | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_PARALLEL_CURVE:R S:30
+turn29 R | 0 | 45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 TURN_29X29:R S:30
+diamond R | 0123 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 DIAMOND_CROSSING:R S:30
+emb t45 R | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_MEDIUM_45DEGREE_TURN:R S:30
+turn MEDIUM L | 13 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_TURN:L S:30
+t45 MEDIUM L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_TURN:L S:30
+turn LARGE L | 13 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_TURN:L S:30
+t45 LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_45DEGREE_TURN:L S:30
+turn VERY_LARGE L | 13 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_TURN:L S:30
+t45 VERY_LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_45DEGREE_TURN:L S:30
+turn SUPER_LARGE L | 13 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_TURN:L S:30
+t45 SUPER_LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_45DEGREE_TURN:L S:30
+cslope LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+emb cslope LARGE L | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+cslope VERY_LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+emb cslope VERY_LARGE L | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+cslope SUPER_LARGE L | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SUPER_LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+emb cslope SUPER_LARGE L | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_SUPER_LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+switch MEDIUM L div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_SWITCH:L:div S:30
+switch MEDIUM L str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_SWITCH:L S:30
+switch LARGE L div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_SWITCH:L:div S:30
+switch LARGE L str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_SWITCH:L S:30
+switch VERY_LARGE L div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_SWITCH:L:div S:30
+switch VERY_LARGE L str | 0 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_SWITCH:L S:30
+sw45 L div | 0123 | 15,30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_SWITCH:L:div S:30
+sw45 L str | 01 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_45DEGREE_SWITCH:L S:30
+parallel SMALL L | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SMALL_PARALLEL_CURVE:L S:30
+parallel MEDIUM L | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 MEDIUM_PARALLEL_CURVE:L S:30
+parallel LARGE L | 0123 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_PARALLEL_CURVE:L S:30
+turn29 L | 0 | 45 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 TURN_29X29:L S:30
+diamond L | 0123 | 40 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 DIAMOND_CROSSING:L S:30
+emb t45 L | 0 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_MEDIUM_45DEGREE_TURN:L S:30
+double_diamond_crossing | 01 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 DOUBLE_DIAMOND_CROSSING S:30
+four_ways_crossing | 01 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 FOUR_WAYS_CROSSING S:30
+two_ways_crossing | 01 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 TWO_WAYS_CROSSING S:30
+embedded_two_ways_crossing | 01 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 EMBEDDED_TWO_WAYS_CROSSING S:30
+slope_wood | 0123 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 SLOPE_WOOD S:30
+large_slope_dynamic | 0123 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_SLOPE_DYNAMIC S:30
+very_large_slope_dynamic | 0123 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_SLOPE_DYNAMIC S:30
+straight fast | 0123 | 100,300 | EntityLocoElectricVL10,EntityFreightHopperUS | S:90
+over DIAMOND_CROSSING R | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DIAMOND_CROSSING LARGE_45DEGREE_TURN:R S:30
+over DIAMOND_CROSSING L | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DIAMOND_CROSSING LARGE_45DEGREE_TURN:L S:30
+over DOUBLE_DIAMOND_CROSSING R | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DOUBLE_DIAMOND_CROSSING LARGE_45DEGREE_TURN:R S:30
+over DOUBLE_DIAMOND_CROSSING L | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DOUBLE_DIAMOND_CROSSING LARGE_45DEGREE_TURN:L S:30
+over FOUR_WAYS_CROSSING R | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:FOUR_WAYS_CROSSING LARGE_45DEGREE_TURN:R S:30
+over FOUR_WAYS_CROSSING L | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:FOUR_WAYS_CROSSING LARGE_45DEGREE_TURN:L S:30
+over DIAGONAL_TWO_WAYS_CROSSING R | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DIAGONAL_TWO_WAYS_CROSSING LARGE_45DEGREE_TURN:R S:30
+over DIAGONAL_TWO_WAYS_CROSSING L | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 ON:DIAGONAL_TWO_WAYS_CROSSING LARGE_45DEGREE_TURN:L S:30

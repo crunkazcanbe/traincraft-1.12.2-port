@@ -5,8 +5,8 @@
  */
 package train.common.blocks.tracks;
 
-import cofh.api.energy.IEnergyHandler;
-import cofh.api.energy.IEnergyProvider;
+import net.minecraftforge.energy.IEnergyStorage;
+import train.common.core.util.EnergyCell;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import mods.railcraft.api.items.IToolCrowbar;
 import train.common.tracks.ChargeHandler;
@@ -28,14 +28,13 @@ import train.common.api.EntityRollingStock;
 import train.common.core.handlers.ConfigHandler;
 import train.common.library.Tracks;
 
-public class BlockEnergyTrack extends TrackBaseTraincraft implements ITrackPowered, IEnergyHandler {
+public class BlockEnergyTrack extends TrackBaseTraincraft implements ITrackPowered, IEnergyStorage {
 	public int maxEnergy = 2000;
 	public int output = 500;
 	public boolean isProvider = false;
 	private Block thisBlock;
 	private int updateTicks = 0;
 	protected boolean powered = false;
-	private static EnumFacing[] dirMap = new EnumFacing[] {EnumFacing.WEST, EnumFacing.EAST, EnumFacing.NORTH, EnumFacing.SOUTH};
 	private ChargeHandler RFChandler;
 
 	public BlockEnergyTrack() {
@@ -83,26 +82,14 @@ public class BlockEnergyTrack extends TrackBaseTraincraft implements ITrackPower
 
 		if (this.updateTicks % 10 == 0) {
 			if (this.maxEnergy > this.RFChandler.getCharge()) {
-				BlockPos below = pos().down();
-				TileEntity belowTile = this.getWorld().getTileEntity(below);
-				if (belowTile instanceof IEnergyProvider) {
-					this.receiveEnergy(EnumFacing.DOWN, ((IEnergyProvider) belowTile).extractEnergy(EnumFacing.UP, 100, false), false);
-				}
 				int x = this.getX();
 				int y = this.getY();
 				int z = this.getZ();
-				int ener1 = 0;
-				int ener2 = 0;
-				for (int[] p : new int[][]{{x - 1, z, 1}, {x + 1, z, 0}, {x, z - 1, 3}, {x, z + 1, 2}})
-					if (this.maxEnergy > this.RFChandler.getCharge()) {
-						TileEntity side = this.getWorld().getTileEntity(new BlockPos(p[0], y, p[1]));
-						TileEntity sideBelow = this.getWorld().getTileEntity(new BlockPos(p[0], y - 1, p[1]));
-						if (side instanceof IEnergyProvider)
-							ener1 = ((IEnergyProvider) side).extractEnergy(dirMap[p[2]], 100, false);
-						if (sideBelow instanceof IEnergyProvider)
-							ener2 = ((IEnergyProvider) sideBelow).extractEnergy(dirMap[p[2]], 100, false);
-						this.receiveEnergy(EnumFacing.UP, ener1 + ener2, false);
-					} else break;
+				drawFrom(pos().down(), EnumFacing.UP);
+				for (EnumFacing side : EnumFacing.HORIZONTALS) {
+					drawFrom(pos().offset(side), side.getOpposite());
+					drawFrom(pos().offset(side).down(), side.getOpposite());
+				}
 
 				for (int[] p : new int[][]{{x - 1, z}, {x + 1, z}, {x, z - 1}, {x, z + 1}}) {
 					for (int dy : new int[]{0, -1, 1}) {
@@ -151,7 +138,7 @@ public class BlockEnergyTrack extends TrackBaseTraincraft implements ITrackPower
 		}
 		ItemStack current = player.getHeldItemMainhand();
 
-		if (!current.isEmpty() && (current.getItem() instanceof IToolCrowbar)) {
+		if (train.common.tracks.RailTools.isCrowbar(current)) {
 			IToolCrowbar crowbar = (IToolCrowbar) current.getItem();
 			player.sendMessage(new TextComponentString("stored: " + (this.RFChandler.getCharge()) + "/" + (int) this.getMaxEnergy() + " RF"));
 			markBlockNeedsUpdate();
@@ -213,52 +200,30 @@ public class BlockEnergyTrack extends TrackBaseTraincraft implements ITrackPower
 		return this.maxEnergy;
 	}
 
-	/* ------------------------------------------------------------------------------------
-	 * -                                IEnergyHandler                                    -
-	 * ------------------------------------------------------------------------------------
-	 */
-
-	@Override
-	public boolean canConnectEnergy(EnumFacing from) {
-		return true;
+	private void drawFrom(BlockPos from, EnumFacing side) {
+		// not from another energy track: those level their charge with each other below
+		TileEntity tile = getWorld().getTileEntity(from);
+		if (tile instanceof ITrackTile) return;
+		receiveEnergy(EnergyCell.draw(getWorld(), from, side, Math.min(100, receiveEnergy(100, true))), false);
 	}
 
+	// Forge energy, reached through TileEntityTraincraftTrack
 	@Override
-	public int receiveEnergy(EnumFacing dir, int ammount, boolean simulate) {
-		if (this.maxEnergy > this.RFChandler.getCharge()) {
-			if (this.maxEnergy - this.RFChandler.getCharge() >= ammount) {
-				if (!simulate) this.RFChandler.addCharge(ammount);
-				return ammount;
-			} else {
-				int div = (int) (this.maxEnergy - this.RFChandler.getCharge());
-				if (!simulate) this.RFChandler.setCharge(this.maxEnergy);
-				return div;
-			}
-		} else
-			return 0;
+	public int receiveEnergy(int amount, boolean simulate) {
+		int n = Math.max(0, Math.min(amount, (int) (maxEnergy - RFChandler.getCharge())));
+		if (!simulate && n > 0) RFChandler.addCharge(n);
+		return n;
 	}
-
 	@Override
-	public int extractEnergy(EnumFacing dir, int ammount, boolean simulate) {
-		if (this.RFChandler.getCharge() >= ammount) {
-			if (!simulate) this.RFChandler.removeCharge(ammount);
-			return ammount;
-		} else {
-			int div = (int) this.RFChandler.getCharge();
-			if (!simulate) this.RFChandler.setCharge(0);
-			return div;
-		}
+	public int extractEnergy(int amount, boolean simulate) {
+		int n = Math.max(0, Math.min(amount, (int) RFChandler.getCharge()));
+		if (!simulate && n > 0) RFChandler.removeCharge(n);
+		return n;
 	}
-
-	@Override
-	public int getEnergyStored(EnumFacing dir) {
-		return (int) this.RFChandler.getCharge();
-	}
-
-	@Override
-	public int getMaxEnergyStored(EnumFacing dir) {
-		return this.maxEnergy;
-	}
+	@Override public int getEnergyStored() { return (int) RFChandler.getCharge(); }
+	@Override public int getMaxEnergyStored() { return maxEnergy; }
+	@Override public boolean canExtract() { return true; }
+	@Override public boolean canReceive() { return true; }
 
 	public ChargeHandler getChargeHandler() {
 		return RFChandler;

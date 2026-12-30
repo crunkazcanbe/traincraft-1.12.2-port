@@ -1,6 +1,5 @@
 package train.common.blocks.tracks;
 
-import mods.railcraft.api.carts.CartToolsAPI;
 import mods.railcraft.api.items.IToolCrowbar;
 import train.common.tracks.ITrackLockdown;
 import train.common.tracks.ITrackPowered;
@@ -82,7 +81,7 @@ public class BlockStationTrack extends BlockTrackLockingBase implements ITrackLo
 			return false;
 		}
 		ItemStack current = player.inventory.getCurrentItem();
-		if ((current != null) && ((current.getItem() instanceof IToolCrowbar))) {
+		if (train.common.tracks.RailTools.isCrowbar(current)) {
 			IToolCrowbar crowbar = (IToolCrowbar) current.getItem();
 			if (crowbar.canWhack(player, EnumHand.MAIN_HAND, current, new BlockPos(getX(), getY(), getZ()))) {
 				this.mode += 1;
@@ -182,7 +181,7 @@ public class BlockStationTrack extends BlockTrackLockingBase implements ITrackLo
 	}
 	protected void setLaunchDirection(EntityMinecart cart) {
 		int meta = this.tileEntity.getBlockMetadata();
-		double speed = CartToolsAPI.getCartSpeedUncapped(cart);
+		double speed = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ);
 		if (speed > DIR_THRESHOLD) {
 			boolean launch = this.launchForward;
 			if ((meta == 0) || (meta == 4) || (meta == 5))

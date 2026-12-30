@@ -64,7 +64,7 @@ public class BlockDetectorAllLocomotiveTrack extends BlockDetectorTrack implemen
 			return false;
 		}
 		ItemStack current = player.inventory.getCurrentItem();
-		if ((current != null) && ((current.getItem() instanceof IToolCrowbar))) {
+		if (train.common.tracks.RailTools.isCrowbar(current)) {
 			IToolCrowbar crowbar = (IToolCrowbar) current.getItem();
 			if (crowbar.canWhack(player, EnumHand.MAIN_HAND, current, new BlockPos(getX(), getY(), getZ()))) {
 				if (this.ThingToSet == 9) {

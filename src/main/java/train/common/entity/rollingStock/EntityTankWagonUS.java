@@ -61,6 +61,7 @@ public class EntityTankWagonUS extends LiquidTank {
 				nbttaglist.appendTag(nbttagcompound1);
 			}
 		}
+		nbttagcompound.setTag("Items", nbttaglist);
 	}
 
 	@Override

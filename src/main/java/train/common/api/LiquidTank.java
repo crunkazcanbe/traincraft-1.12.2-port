@@ -1,5 +1,6 @@
 package train.common.api;
 
+import train.common.core.util.FluidLink;
 import train.common.wreck.Wreck;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
@@ -22,7 +23,6 @@ public abstract class LiquidTank extends EntityRollingStock implements IFluidHan
 	protected ItemStack cargoItems[];
 	private int update = 8;
 	private FluidTank theTank;
-	public TileEntity[] blocksToCheck;
 
 	/**
 	 * 
@@ -80,27 +80,10 @@ public abstract class LiquidTank extends EntityRollingStock implements IFluidHan
 		super.onUpdate();
 		if (world.isRemote){ return;}
 
-		if(ticksExisted%5==0 && fill(EnumFacing.UP, new FluidStack(FluidRegistry.WATER,100), false)==100) {
+		Fluid wanted = this instanceof EntityTankLava ? FluidRegistry.LAVA : FluidRegistry.WATER;
+		if(ticksExisted%5==0 && fill(EnumFacing.UP, new FluidStack(wanted,100), false)==100) {
 			FluidStack drain = null;
-			blocksToCheck = new TileEntity[]{world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY - 1), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 2), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 3), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 4), MathHelper.floor(posZ)))
-			};
-
-			for (TileEntity block : blocksToCheck) {
-				if (drain == null && block instanceof IFluidHandler) {
-					for (EnumFacing direction : EnumFacing.values()) {
-						if (((IFluidHandler) block).drain(direction, 100, false) != null &&
-								((IFluidHandler) block).drain(direction, 100, false).getFluid() == FluidRegistry.getFluid("water") &&
-								((IFluidHandler) block).drain(direction, 100, false).amount == 100
-						) {
-							drain = ((IFluidHandler) block).drain(
-									direction, 100, true);
-						}
-					}
-				}
-			}
+			drain = FluidLink.draw(this, 100, f -> f.getFluid() == wanted);
 
 			if (drain != null) {
 				fill(EnumFacing.UP, drain, true);
@@ -452,5 +435,15 @@ public abstract class LiquidTank extends EntityRollingStock implements IFluidHan
 	@Override
 	public FluidTankInfo[] getTankInfo(EnumFacing from) {
 		return new FluidTankInfo[] { theTank.getInfo() };
+	}
+
+	@Override
+	public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability, EnumFacing side) {
+		return FluidLink.capability(capability, this, side) != null || super.hasCapability(capability, side);
+	}
+	@Override
+	public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing side) {
+		T tank = FluidLink.capability(capability, this, side);
+		return tank != null ? tank : super.getCapability(capability, side);
 	}
 }

@@ -3278,6 +3278,14 @@ public class ItemTCRail extends ItemPart {
                     tempType = TrackTypes.EMBEDDED_SUPER_LARGE_LEFT_TURN;
                 }
             }
+            if (type == TrackTypes.EMBEDDED_TURN_29X29) {   // was missing: this piece could not be laid at all
+                if (getTrackOrientation(l, yaw).equals("right")) {
+                    tempType = TrackTypes.EMBEDDED_RIGHT_TURN_29X29;
+                }
+                if (getTrackOrientation(l, yaw).equals("left")) {
+                    tempType = TrackTypes.EMBEDDED_LEFT_TURN_29X29;
+                }
+            }
             if (type == TrackTypes.EMBEDDED_TURN_32X32) {
                 if (getTrackOrientation(l, yaw).equals("right")) {
                     tempType = TrackTypes.EMBEDDED_RIGHT_TURN_32X32;
@@ -4561,7 +4569,7 @@ public class ItemTCRail extends ItemPart {
                 return false;
         }
         if (l == 1) {
-            if (!putDownTurn(player, world, false, x, y, z, flipArraySign(zArray, x, true), flipArraySign(xArray, z, false), l, false, 2, x - 29, z + 28, 31.5, x + 1 ,
+            if (!putDownTurn(player, world, false, x, y, z, flipArraySign(zArray, x, true), flipArraySign(xArray, z, false), l, false, 2, x - 29, z + 29, 28.5, x + 1 ,
                     y + 1, z + 29, tempType.getLabel(), tempType.getItem().item))
                 return false;
         }

@@ -27,8 +27,9 @@ public class EntityFlatCar_DB extends EntityRollingStock implements IPassenger {
 	@Override
 	public void onUpdate(){
 		super.onUpdate();
+		// from the bottom up: taking 1 off the box again and again left nothing of it off the rails, and the car fell out of the world
 		net.minecraft.util.math.AxisAlignedBB bb = getEntityBoundingBox();
-		setEntityBoundingBox(new net.minecraft.util.math.AxisAlignedBB(bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY - 1, bb.maxZ));
+		setEntityBoundingBox(new net.minecraft.util.math.AxisAlignedBB(bb.minX, bb.minY, bb.minZ, bb.maxX, bb.minY + height - 1, bb.maxZ));
 	}
 
 	@Override

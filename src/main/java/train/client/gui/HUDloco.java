@@ -98,7 +98,7 @@ public class HUDloco extends GuiScreen {
 		if (loco instanceof DieselTrain) {
 			l = ((((DieselTrain) loco).getDiesel()));
 
-			l = Math.abs(((l * 70) / (((DieselTrain) loco).getCartTankCapacity())));
+			l = Math.abs(((l * 70) / Math.max(1, ((DieselTrain) loco).getCartTankCapacity())));
 		}
 		else {
 			l = loco.getFuelDiv(70);//scaled on 70 pixels 
@@ -136,7 +136,7 @@ public class HUDloco extends GuiScreen {
 
 	private void renderWaterBar(Locomotive loco) {
 		int l = ((SteamTrain) loco).getWater();
-		int l_Scaled = Math.abs((l * 49) / ((SteamTrain) loco).getCartTankCapacity());
+		int l_Scaled = Math.abs((l * 49) / Math.max(1, ((SteamTrain) loco).getCartTankCapacity()));
 		if (l_Scaled > 49) {
 			l_Scaled = 49;// to fit the 49 pixels bar
 		}

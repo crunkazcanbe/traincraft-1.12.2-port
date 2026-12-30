@@ -54,7 +54,7 @@ public abstract class TrackInstanceBase implements ITrackInstance {
 	public boolean blockActivated(EntityPlayer player) {
 		if (this instanceof ITrackReversable) {
 			ItemStack current = player.getHeldItemMainhand();
-			if (!current.isEmpty() && current.getItem() instanceof IToolCrowbar) {
+			if (RailTools.isCrowbar(current)) {
 				IToolCrowbar crowbar = (IToolCrowbar) current.getItem();
 				BlockPos pos = tileEntity.getPos();
 				if (crowbar.canWhack(player, net.minecraft.util.EnumHand.MAIN_HAND, current, pos)) {
@@ -93,6 +93,7 @@ public abstract class TrackInstanceBase implements ITrackInstance {
 	}
 
 	public void markBlockNeedsUpdate() {
+		if (tileEntity.getWorld() == null) return;   // being read from the save: the crash here threw the track's data away
 		BlockPos pos = tileEntity.getPos();
 		getWorld().markBlockRangeForRenderUpdate(pos, pos);
 	}

@@ -1,6 +1,5 @@
 package train.common.tile;
 
-import cofh.api.energy.IEnergyProvider;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
@@ -12,7 +11,7 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import train.common.core.util.Energy;
 
-public class TileWaterWheel extends Energy implements IEnergyProvider, ITickable {
+public class TileWaterWheel extends Energy implements ITickable {
 
 	public int facingMeta;
 	/** the way the player placed it: the wheel faces this way whenever no water is beside it (issue #7) */

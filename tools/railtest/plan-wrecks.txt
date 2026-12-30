@@ -1,0 +1,6 @@
+end of track | 01 | 15,60,150 | EntityLocoElectricVL10,EntityFreightHopperUS | S:40 OPEN:25
+wall | 01 | 60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:40 WALL
+wall after curve | 01 | 60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_TURN:R WALL
+overspeed 10 | 01 | 90 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 VERY_LARGE_TURN:R S:30
+overspeed 32 | 01 | 200 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 TURN_32X32:R S:30
+hits wagon | 01 | 15,60 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 S:50 PARKED:45

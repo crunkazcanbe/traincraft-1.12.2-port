@@ -1294,7 +1294,7 @@ public class ModelDash840C extends ModelConverter //Same as Filename
 	ModelFB3 theTrucks2 = new ModelFB3();
 	@Override
 	public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-		for (int i = 0; i < 307; i++) {
+		for (int i = 0; i < 308; i++) {
 			if (bodyModel[i].boxName != null && bodyModel[i].boxName.contains("lamp")) {
 				Minecraft.getMinecraft().entityRenderer.disableLightmap();
 				bodyModel[i].render(f5);

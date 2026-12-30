@@ -122,6 +122,20 @@ public class TileEntityTraincraftTrack extends TileEntity implements ITrackTile,
 		readFromNBT(pkt.getNbtCompound());
 	}
 
+	private boolean takesEnergy() {
+		return getTrackInstance() instanceof train.common.blocks.tracks.BlockEnergyTrack && train.common.core.handlers.ConfigHandler.ENERGYTRACK_USES_RF;
+	}
+	@Override
+	public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability, net.minecraft.util.EnumFacing side) {
+		return capability == net.minecraftforge.energy.CapabilityEnergy.ENERGY ? takesEnergy() : super.hasCapability(capability, side);
+	}
+	@Override
+	public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, net.minecraft.util.EnumFacing side) {
+		if (capability == net.minecraftforge.energy.CapabilityEnergy.ENERGY)
+			return takesEnergy() ? net.minecraftforge.energy.CapabilityEnergy.ENERGY.cast((net.minecraftforge.energy.IEnergyStorage) trackInstance) : null;
+		return super.getCapability(capability, side);
+	}
+
 	public void onMinecartPass(EntityMinecart cart) {
 		if (trackInstance != null) {
 			trackInstance.onMinecartPass(cart);

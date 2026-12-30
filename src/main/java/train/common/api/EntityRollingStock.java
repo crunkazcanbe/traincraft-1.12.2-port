@@ -103,6 +103,9 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	public double rotationYawClient;
 	public float rotationYawClientReal;
 	/** #25: the yaw RenderRollingStock last turned this loco's model by; the client seat uses it. */
+	/** ticksExisted when this car was last coupled to another one: cars coupled too close together push each other apart for a moment */
+	public int coupledTick = -1000;
+	public boolean justCoupled() { return ticksExisted - coupledTick < 40; }
 	public float seatYaw = Float.NaN;
 	/** #10: true once the server's real yaw (PacketRollingStockRotation) reached this client; until then the
 	 *  renderer falls back to the rail-facing yaw (which snaps 90 degrees per track piece) */
@@ -1338,6 +1341,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 			// (a front bogie off the rail used to uncouple the train and shove the body straight on here; a real
 			// derailment is Wreck's job)
 			if (ItemTCRail.isTCTurnTrack(tile) && shouldIgnoreSwitch(tile, i, j, k, tile.getFacing())) {
+				onCurve = null;
 				moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing());
 			} else moveOnTCRail(tile, i, j, k);
 		}
@@ -1366,6 +1370,7 @@ public abstract class EntityRollingStock extends AbstractTrains {
 	}
 
 	private void moveOnTCRail(TileTCRail tile, int i, int j, int k) {
+		onCurve = ItemTCRail.isTCTurnTrack(tile) ? tile : null;
 		if (ItemTCRail.isTCStraightTrack(tile)) {
 			moveOnTCStraight(i, j, k, tile.getPos().getX(), tile.getPos().getZ(), tile.getFacing());
 		} else if (ItemTCRail.isTCSlopeTrack(tile)) {
@@ -1376,7 +1381,12 @@ public abstract class EntityRollingStock extends AbstractTrains {
 		}
 	}
 
+	/** the curve this car ran on in the last tick */
+	private TileTCRail onCurve;
 	private boolean shouldIgnoreSwitch(TileTCRail tile, int i, int j, int k, int meta) {
+		// coming out of the curve it is on the last bit as good as straight: keep to the curve, and leave the points alone
+		// (they were thrown over under the train at walking pace, and the cars behind hopped sideways onto the other line)
+		if (tile != null && tile == onCurve) return false;
 		if (tile != null
 				&& (tile.getType().equals(TrackTypes.MEDIUM_RIGHT_TURN.getLabel())
 						|| tile.getType().equals(TrackTypes.MEDIUM_LEFT_TURN.getLabel())
@@ -1939,15 +1949,13 @@ public abstract class EntityRollingStock extends AbstractTrains {
 				if ((par1Entity instanceof AbstractTrains && d2 <= ((AbstractTrains) par1Entity).getLinkageDistance((EntityMinecart) par1Entity) * 0.7 && d2 >= 9.999999747378752E-5D) || (par1Entity instanceof EntityBogie && ((EntityBogie) par1Entity).entityMainTrain != null && d2 <= ((EntityBogie) par1Entity).entityMainTrain.getLinkageDistance((EntityMinecart) par1Entity) * 0.7 && d2 >= 9.999999747378752E-5D) || (!(par1Entity instanceof AbstractTrains) && d2 >= 9.999999747378752E-5D))// >= 9.999999747378752E-5D)
 				{
 					d2 = (float) Math.sqrt(d2);
-					if (d0 != 0) {
+					// straight along one axis there is no extra push. Running north-south this used to divide by zero, and the
+					// train's position became "not a number": it vanished after a slow bump into a standing car
+					if (d0 == 0 || d1 == 0) {
+						d0 = d1 = 0;
+					} else {
 						d0 /= d2;
-					} else {
-						d2=0;
-					}
-					if (d1 != 0) {
 						d1 /= d2;
-					} else {
-						d2=0;
 					}
 
 					if (d2 > 1.0D) {

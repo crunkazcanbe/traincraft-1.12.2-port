@@ -36,8 +36,6 @@ public class ConfigHandler {
 	public static boolean REAL_TRAIN_SPEED;
 	public static boolean RETROGEN_CHUNKS;
 	public static boolean MAKE_MODPACKS_GREAT_AGAIN;
-	public static boolean FORCE_TEXTURE_BINDING;
-	public static boolean DISABLE_NEI_RECIPES;
 	public static boolean DISABLE_TRAIN_WORKBENCH;
 	public static boolean ENABLE_WAGON_REMOVAL_NOTICES;
 	public static boolean ENABLE_LOGGING;
@@ -123,8 +121,6 @@ public class ConfigHandler {
 			MAKE_MODPACKS_GREAT_AGAIN = cf.getBoolean("MAKE_MODPACKS_GREAT_AGAIN", CATEGORY_GENERAL, false,
 					"This will disable some of Traincrafts easier recipes to balance Modpacks");
 			WINDMILL_CHECK_RADIUS = cf.getInt("WINDMILL_CHECK_RADIUS", CATEGORY_GENERAL, 1, -1, 10, "This sets the radius for the can-see-the-sky-check area around the windmill. 0=only location of windmill, 1=3x3, 2=5x5 etc. Use -1 to turn of this check completely. DEFAULT: 1");
-			FORCE_TEXTURE_BINDING = cf.get(CATEGORY_GENERAL, "Force_Texture_Binding", true, "Enable this if trains and rollingstock are using block/item textures rather than their own").getBoolean(true);
-			DISABLE_NEI_RECIPES = cf.get(CATEGORY_GENERAL, "DISABLE_NEI_RECIPES", true, "disables showing train and rollingstock recipes in NEI, there are a number of bugs with this feature, enable at your own risk").getBoolean(true);
 			DISABLE_TRAIN_WORKBENCH = cf.get(CATEGORY_GENERAL, "DISABLE_TRAIN_WORKBENCH", false, "disables the train workbench, for those of you who want to use a custom part builder").getBoolean(false);
 			ENABLE_WAGON_REMOVAL_NOTICES = cf.get(CATEGORY_GENERAL, "ENABLE_WAGON_REMOVAL_NOTICES", true, "Displays a server-wide message of when a OP player removes a train or rollingstock, also saying the owner.").getBoolean(true);
 			ENABLE_LOGGING = cf.get(CATEGORY_GENERAL, "ENABLE_TRANSPORT_LOGGING", true, "Logs data for the Admin book on all trains and rollingstock, this data can be found in /config/traincraft, this has a performance cost similar to core protect, as it does similar work, but for Traincraft specifically").getBoolean(true);

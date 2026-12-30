@@ -1,7 +1,8 @@
 package train.common.api;
 
-import cofh.api.energy.IEnergyContainerItem;
-import cofh.api.energy.IEnergyHandler;
+import net.minecraftforge.energy.CapabilityEnergy;
+import net.minecraft.util.math.BlockPos;
+import train.common.core.util.EnergyCell;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -61,10 +62,10 @@ public abstract class ElectricTrain extends Locomotive {
 				fuelTrain += 18000;
 				decrStackSize(0, 1);
 
-			}else if (item instanceof IEnergyContainerItem)
+			}else if (locoInvent[0].hasCapability(CapabilityEnergy.ENERGY, null))
 			{
 				int draw = MathHelper.floor(Math.min(200, maxEnergy - getFuel()) * 0.1); // amount of energy to attempt to draw this tick
-				fuelTrain += ((IEnergyContainerItem) item).extractEnergy(locoInvent[0], draw, false) * 10;
+				fuelTrain += locoInvent[0].getCapability(CapabilityEnergy.ENERGY, null).extractEnergy(draw, false) * 10;
 			}
 			/*else if ((PluginIndustrialCraft.getItems().containsKey(PluginIndustrialCraft.getNames()[4]) && PluginIndustrialCraft.getItems().containsKey(PluginIndustrialCraft.getNames()[3])) && (item == PluginIndustrialCraft.getItems().get(PluginIndustrialCraft.getNames()[4]).getItem())) {
 
@@ -76,28 +77,12 @@ public abstract class ElectricTrain extends Locomotive {
 		  * 
 		  * if (locoInvent[u] != null) { if (locoInvent[u].itemID == PluginIndustrialCraft.getItems().get(PluginIndustrialCraft.getNames()[21]).itemID) { reduceExplosionChance += 10000; if (rand.nextInt(10) == 0 && (!world.isRemote)) { locoInvent[u].setItemDamage(1); } } } } } else if ((locoInvent[0].itemID == PluginIndustrialCraft.getItems().get(PluginIndustrialCraft.getNames()[23]).itemID)) { hasUranium = true; fuelTrain = 800 + 1000000; // locoInvent[0] = null; if (!world.isRemote) { decrStackSize(0, 1); } reduceExplosionChance = 1000; for (int u = 1; u < locoInvent.length; u++) {// checks the inventory if (locoInvent[u] != null) { if (locoInvent[u].itemID == PluginIndustrialCraft.getItems().get(PluginIndustrialCraft.getNames()[21]).itemID) { reduceExplosionChance += 10000; if (rand.nextInt(10) == 0 && (!world.isRemote)) { locoInvent[u].setItemDamage(1); } } } } } } } */
 
-		blocksToCheck = new TileEntity[]{world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY-2), MathHelper.floor(posZ))),
-				world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY+2), MathHelper.floor(posZ))),
-				world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY+3), MathHelper.floor(posZ))),
-				world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY+4), MathHelper.floor(posZ)))
-		};
-
-		int draw = 0;
-		for (TileEntity block : blocksToCheck) {
-			if (block instanceof IEnergyHandler) {
-				for (EnumFacing direction : EnumFacing.values()) {
-					if (draw != 0) {
-						break;
-					}
-					int max = ((IEnergyHandler) block).getEnergyStored(direction);
-					if (max > 0) {
-						draw = ((IEnergyHandler) block).receiveEnergy(direction, Math.max(-MathHelper.floor(Math.min(200, maxEnergy - getFuel()) * 0.2), -max), false);
-					}
-				}
-				fuelTrain += -draw;
-			}
-			if (draw != 0) {
-				break;
+		// power from a block under the track (y - 2) or an overhead line (y + 2 to 4)
+		int want = MathHelper.floor(Math.min(200, maxEnergy - getFuel()) * 0.2);
+		for (int dy : new int[]{-2, 2, 3, 4}) {
+			for (EnumFacing side : EnumFacing.values()) {
+				int got = EnergyCell.draw(world, new BlockPos(posX, posY + dy, posZ), side, want);
+				if (got > 0) { fuelTrain += got; return; }
 			}
 		}
 	}

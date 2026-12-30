@@ -1,5 +1,6 @@
 package train.common.tile;
 
+import train.common.core.util.FluidLink;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
@@ -358,7 +359,7 @@ public class TileEntityDistil extends TileTraincraft implements IFluidHandler, I
 	}
 	@Override
 	public boolean canFill(EnumFacing from, Fluid fluid) {
-		return true;
+		return false;   // its tank holds the diesel it makes
 	}
 
 	@Override
@@ -399,4 +400,14 @@ public class TileEntityDistil extends TileTraincraft implements IFluidHandler, I
 	public net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() { return new net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 0, getUpdateTag()); }
 	@Override
 	public void onDataPacket(net.minecraft.network.NetworkManager net, net.minecraft.network.play.server.SPacketUpdateTileEntity pkt) { readFromNBT(pkt.getNbtCompound()); }
+
+	@Override
+	public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability, EnumFacing side) {
+		return FluidLink.capability(capability, this, side) != null || super.hasCapability(capability, side);
+	}
+	@Override
+	public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing side) {
+		T tank = FluidLink.capability(capability, this, side);
+		return tank != null ? tank : super.getCapability(capability, side);
+	}
 }

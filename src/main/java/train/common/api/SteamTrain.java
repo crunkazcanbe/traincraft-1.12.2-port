@@ -1,5 +1,6 @@
 package train.common.api;
 
+import train.common.core.util.FluidLink;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -188,22 +189,7 @@ public abstract class SteamTrain extends Locomotive {
 			FluidStack drain = null;
 
 			if(fill(EnumFacing.UP,new FluidStack(FluidRegistry.WATER, 100), false)==100) {
-				blocksToCheck = new TileEntity[]{world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY - 1), MathHelper.floor(posZ))),
-						world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 2), MathHelper.floor(posZ))),
-						world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 3), MathHelper.floor(posZ))),
-						world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 4), MathHelper.floor(posZ)))
-				};
-
-				for (TileEntity block : blocksToCheck) {
-					if (drain == null && block instanceof IFluidHandler) {
-						FluidStack testDrain = ((IFluidHandler) block).drain(100, false);
-						if (testDrain != null &&
-								testDrain.getFluid() == FluidRegistry.WATER &&
-								testDrain.amount == 100) {
-							drain = ((IFluidHandler) block).drain(100, true);
-						}
-					}
-				}
+				drain = FluidLink.draw(this, 100, f -> f.getFluid() == FluidRegistry.WATER);
 			}
 
 			if(cartLinked1 instanceof Tender){

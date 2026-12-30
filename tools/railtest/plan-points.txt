@@ -1,0 +1,8 @@
+psw | 0123 | 12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 MEDIUM_PARALLEL_SWITCH:R:div S:28
+pswL | 0123 | 12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 MEDIUM_PARALLEL_SWITCH:L:div S:28
+sw | 0123 | 12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 LARGE_SWITCH:R:div S:28
+sw M | 0123 | 12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 MEDIUM_SWITCH:L:div S:28
+vsw | 0123 | 6,12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 VERY_LARGE_SWITCH:R:div S:28
+vsw str | 0123 | 6,12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 VERY_LARGE_SWITCH:R S:28
+psw str | 0123 | 6,12 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:28 MEDIUM_PARALLEL_SWITCH:R S:28
+tail cars | 0123 | 25 | EntityLocoDieselBapGP7,EntityPassengerKVB_2300_B,EntityFreightHopperUS | S:40 VERY_LARGE_TURN:R S:40

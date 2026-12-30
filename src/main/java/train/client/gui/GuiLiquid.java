@@ -167,7 +167,7 @@ public class GuiLiquid extends GuiContainer {
 		drawTexturedModalRect(j, k, 0, 0, xSize, ySize);
 
 
-		int l = (liquid.getAmount() * 50) / liquid.getCapacity();
+		int l = (liquid.getAmount() * 50) / Math.max(1, liquid.getCapacity());
 
 		// slot 22 holds the fluid's UNLOCALIZED name (fluid.tile.water), which FluidRegistry.getFluid()
 		// never finds -> the gauge stayed empty. Resolve it by the synced fluid id instead.

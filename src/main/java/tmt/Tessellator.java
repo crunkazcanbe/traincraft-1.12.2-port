@@ -150,18 +150,8 @@ public class Tessellator{
 	 * @param textureURI
 	 */
 	public static void bindTexture(ResourceLocation textureURI) {
-		if (ConfigHandler.FORCE_TEXTURE_BINDING) {
-			Minecraft.getMinecraft().renderEngine.bindTexture(textureURI);
-		} else {
-			ITextureObject object = Minecraft.getMinecraft().getTextureManager().getTexture(textureURI);
-			if (object == null) {
-				object = new SimpleTexture(textureURI);
-				Minecraft.getMinecraft().getTextureManager().loadTexture(textureURI, object);
-			}
-			if(GL11.glGetInteger(GL11.GL_TEXTURE_2D) != object.getGlTextureId()) {
-				GL11.glBindTexture(GL_TEXTURE_2D, object.getGlTextureId());
-			}
-		}
+		// always through the game: binding behind its back left trains with block textures and other things with train textures
+		Minecraft.getMinecraft().getTextureManager().bindTexture(textureURI);
 	}
 	
 }

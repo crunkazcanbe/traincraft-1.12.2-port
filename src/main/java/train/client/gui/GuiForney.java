@@ -201,7 +201,7 @@ public class GuiForney extends GuiContainer {
 		if (loco instanceof SteamTrain) {
 
 			int load = (((SteamTrain) loco).getWater());
-			int lo = Math.abs(((load * 50) / (((SteamTrain) loco).getCartTankCapacity())));
+			int lo = Math.abs(((load * 50) / Math.max(1, ((SteamTrain) loco).getCartTankCapacity())));
 
 			if (LiquidManager.WATER_FILTER != null && ((SteamTrain) loco).getLiquidItemID() == net.minecraftforge.fluids.FluidRegistry.getRegisteredFluidIDs().getOrDefault(LiquidManager.WATER_FILTER, 0)) {
 				drawTexturedModalRect(j + 143, (k + 68) - lo, 190, 69 - lo, 18, lo + 1);

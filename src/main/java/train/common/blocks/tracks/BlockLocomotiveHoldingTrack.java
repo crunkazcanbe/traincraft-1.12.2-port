@@ -1,6 +1,5 @@
 package train.common.blocks.tracks;
 
-import mods.railcraft.api.carts.CartToolsAPI;
 import train.common.tracks.ITrackLockdown;
 import train.common.tracks.ITrackPowered;
 import net.minecraft.entity.item.EntityMinecart;
@@ -104,7 +103,7 @@ public class BlockLocomotiveHoldingTrack extends BlockTrackLockingBase implement
 
 	protected void setLaunchDirection(EntityMinecart cart) {
 		int meta = this.tileEntity.getBlockMetadata() & 7;
-		double speed = CartToolsAPI.getCartSpeedUncapped(cart);
+		double speed = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ);
 		if (speed > DIR_THRESHOLD) {
 			boolean launch = this.launchForward;
 			if ((meta == 0) || (meta == 4) || (meta == 5))

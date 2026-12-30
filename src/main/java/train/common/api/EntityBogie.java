@@ -457,12 +457,14 @@ public class EntityBogie extends EntityMinecart {
 					double fromX = posX, fromZ = posZ;
 					if (ItemTCRail.isTCStraightTrack(tileRail)
 							|| ItemTCRail.isTCTurnTrack(tileRail) && shouldIgnoreSwitch(tileRail, i, j, k, tileRail.getFacing())) {
+						onCurve = null;
 						moveOnTCStraight(j, tileRail.getPos().getX(), tileRail.getPos().getZ(), tileRail.getFacing());
 					}
 					else if (ItemTCRail.isTCSlopeTrack(tileRail)) {
 						moveOnTCSlope(j, tileRail.getPos().getX(), tileRail.getPos().getZ(), tileRail.slopeAngle, tileRail.slopeHeight, tileRail.getFacing());
 					}
 					else {
+						onCurve = ItemTCRail.isTCTurnTrack(tileRail) ? tileRail : null;
 						RailMover.follow(this, tileRail, j, yOffset, heading, false);
 					}
 					if (Math.hypot(posX - fromX, posZ - fromZ) > 0.01) heading = Math.toDegrees(Math.atan2(posZ - fromZ, posX - fromX));
@@ -581,7 +583,13 @@ public class EntityBogie extends EntityMinecart {
 		}
 	}
 
+	/** the curve the bogie ran on in the last tick */
+	private TileTCRail onCurve;
 	private boolean shouldIgnoreSwitch(TileTCRail tile, int i, int j, int k, int meta) {
+		// the couplers can pull the bogie back a hair while the train goes forward: that is not "coming from the other end",
+		// and must not throw the points over under the locomotive (it then ran straight on, off the end of the track)
+		if (tile != null && tile == onCurve) return false;   // see EntityRollingStock
+		if (entityMainTrain != null && motionX * entityMainTrain.motionX + motionZ * entityMainTrain.motionZ <= 0) return false;
 		if (tile != null
 				&& (tile.getType().equals(TrackTypes.MEDIUM_RIGHT_TURN.getLabel())
 						|| tile.getType().equals(TrackTypes.MEDIUM_LEFT_TURN.getLabel())

@@ -1,0 +1,4 @@
+save turn32 | 0123 | 45 | EntityLocoDieselBapGP7,EntityFreightHopperUS,EntityFreightHopperUS | S:30 TURN_32X32:R S:30
+save cslope | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_CURVED_SLOPE_DYNAMIC:L S:30
+save t45 | 01 | 30 | EntityLocoElectricVL10,EntityFreightHopperUS | S:30 LARGE_45DEGREE_TURN:R S:30
+save cross | 01 | 30 | EntityLocoElectricVL10,EntityPassengerGS4 | S:30 TWO_WAYS_CROSSING S:30

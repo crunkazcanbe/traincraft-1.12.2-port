@@ -249,7 +249,6 @@ public class CommonProxy implements IGuiHandler {
 		return  world.getEntityByID(id)!=null;
 	}
 
-	public void doNEICheck(ItemStack stack) {}
 
 	public EntityPlayer getPlayer() {
 		return null;

@@ -26,8 +26,13 @@ public class EntityHandler {
 		EntityRegistry.registerModEntity(new ResourceLocation(Info.modID, "entity_front_bogie"), EntityBogie.class, "Entity Front Bogie", EntityIds.LOCOMOTIVE_BOGIE, Traincraft.instance, 800, ConfigHandler.UPDATE_FREQUENCY, true);//front bogie
 		EntityRegistry.registerModEntity(new ResourceLocation(Info.modID, "zeppelin_big"), EntityZeppelinOneBalloon.class, "zeppelin big", EntityIds.ZEPPELIN_BIG, Traincraft.instance, 512, 3, true);//zepplin big
 		int trainID= 32;
+		java.util.Set<String> ids = new java.util.HashSet<>();
 		for(EnumTrains trains : EnumTrains.values()){
-			EntityRegistry.registerModEntity(new ResourceLocation(Info.modID, trains.name().toLowerCase()), trains.getEntityClass(), trains.getInternalName(), trainID, Traincraft.instance, 800, ConfigHandler.UPDATE_FREQUENCY, true);
+			// two heavyweight cars differ only in a capital letter: under one id the baggage car could not be saved, it was gone after a reload
+			String id = trains.name().toLowerCase(java.util.Locale.ROOT);
+			if (trains == EnumTrains.freightHeavyweight) id += "_baggage";
+			if (!ids.add(id)) throw new IllegalStateException("two trains with the id " + id);
+			EntityRegistry.registerModEntity(new ResourceLocation(Info.modID, id), trains.getEntityClass(), trains.getInternalName(), trainID, Traincraft.instance, 800, ConfigHandler.UPDATE_FREQUENCY, true);
 			trainID++;
 			if(trainID== 112 || trainID==51){
 				trainID++;

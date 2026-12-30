@@ -267,7 +267,7 @@ public class GuiLoco2 extends GuiContainer {
 
 		if (loco instanceof SteamTrain) {
 			int load = (((SteamTrain) loco).getWater());
-			int lo = Math.abs(((load * 50) / (((SteamTrain) loco).getCartTankCapacity())));
+			int lo = Math.abs(((load * 50) / Math.max(1, ((SteamTrain) loco).getCartTankCapacity())));
 
 			Integer _wId2 = net.minecraftforge.fluids.FluidRegistry.getRegisteredFluidIDs().get(net.minecraftforge.fluids.FluidRegistry.WATER);
 			if (_wId2 != null && ((SteamTrain) loco).getLiquidItemID() == _wId2) {
@@ -280,7 +280,7 @@ public class GuiLoco2 extends GuiContainer {
 		}
 		else if (loco instanceof DieselTrain) {
 			int load = (((DieselTrain) loco).getDiesel());
-			int lo2 = Math.abs(((load * 50) / (((DieselTrain) loco).getCartTankCapacity())));
+			int lo2 = Math.abs(((load * 50) / Math.max(1, ((DieselTrain) loco).getCartTankCapacity())));
 			drawTexturedModalRect(j + 143, (k + 68) - lo2, 192, 120 - lo2, 18, lo2);
 			if (loco.getIsFuelled()) {
 				int l = loco.getFuelDiv(12);

@@ -195,9 +195,21 @@ public class LiquidManager {
 		return null;
 	}
 
+	/** What is left of one of these containers once it is empty. Asking the container itself keeps other mods' cans and tanks,
+	 *  which have no "container item" and used to be swallowed by the slot. */
+	private static ItemStack emptied(ItemStack stack, FluidStack inside) {
+		IFluidHandlerItem h = FluidUtil.getFluidHandler(net.minecraftforge.items.ItemHandlerHelper.copyStackWithSize(stack, 1));
+		if (h != null && inside != null) {
+			h.drain(inside, true);
+			ItemStack left = h.getContainer();
+			if (FluidUtil.getFluidContained(left) == null) return left;
+		}
+		return stack.getItem().getContainerItem(stack);
+	}
+
 	public ItemStack processContainer(IInventory inventory, int inventoryIndex, IFluidTank tank, ItemStack itemstack) {
 		FluidStack bucketLiquid = getFluidInContainer(itemstack);
-		ItemStack emptyItem = itemstack.getItem().getContainerItem(itemstack);
+		ItemStack emptyItem = emptied(itemstack, bucketLiquid);
 		if (bucketLiquid != null) {
 			int used = tank.fill(bucketLiquid, false);
 			if (used >= bucketLiquid.amount) {
@@ -206,7 +218,7 @@ public class LiquidManager {
 					return new ItemStack(Items.GLASS_BOTTLE, 1);
 				}
 				inventory.decrStackSize(inventoryIndex, 1);
-				return emptyItem;
+				return emptyItem == null || emptyItem.isEmpty() ? null : emptyItem;
 			}
 		} else if (getInstance().isEmptyContainer(itemstack)) {
 			ItemStack filled = getInstance().fillFluidContainer(tank.drain(1000, false), itemstack);

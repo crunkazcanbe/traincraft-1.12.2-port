@@ -1,6 +1,5 @@
 package train.common.tile;
 
-import cofh.api.energy.IEnergyProvider;
 import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.item.Item;
@@ -16,7 +15,7 @@ import train.common.library.BlockIDs;
 
 import java.util.Random;
 
-public class TileWindMill extends Energy implements IEnergyProvider, ITickable {
+public class TileWindMill extends Energy implements ITickable {
 	private int facingMeta;
 	private int updateTicks = 0;
 	private static Random rand = new Random();

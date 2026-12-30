@@ -30,16 +30,16 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 	private static final java.util.Set<Integer> LOG_ONCE = new java.util.HashSet<Integer>();
 	private static final java.util.Map<Integer, Float> LAST_ROT = new java.util.HashMap<Integer, Float>();
 	// ponytail: vertical lift for bogie locos so their body clears the rail (was ~1/4 buried).
-	private static final float BOGIE_LIFT = 0.85F;   // her in-game tuning 11-29 with an EMD F7 (0.99 floated)
+	private static final float BOGIE_LIFT = 0.85F;   // tuned in game with an EMD F7 (0.99 floated)
 	// ponytail: TUNE KNOB. Freight/cargo wagons sit buried in the ground (their model
 	// origin is low and, unlike bogie locos, they got no lift). Raise the body to sit on
 	// the rail. Increase to raise, decrease to lower.
-	private static final float FREIGHT_LIFT = 0.85F;   // #11: her in-game tuning 11-29 (0.6 sank every wagon into the rail)
+	private static final float FREIGHT_LIFT = 0.85F;   // #11: tuned in game (0.6 sank every wagon into the rail)
 	/** #11: per-model height fixes measured in game against the 1.7.10 Community Edition (1/16 block steps).
 	 *  Empty unless a single model needs its own nudge. */
 	private static final java.util.Map<String, Float> MODEL_LIFT = new java.util.HashMap<>();
 	// (the Conrail hopper needs no extra lift once FREIGHT_LIFT is right)
-	/** #10 (+ her report 11-29): the synced yaw is only used while really turning. On straight track it is a degree or
+	/** #10 : the synced yaw is only used while really turning. On straight track it is a degree or
 	 *  two off the rail (e.g. 178.5), which skewed wagons so one end's wheels hung outside the rail; within 6 degrees
 	 *  of the rail direction (either way round) the exact rail yaw is used. */
 	private static float curveYaw(float synced, float railYaw, boolean straight) {
@@ -301,14 +301,10 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 				case 5:  locoSrc = cart.bogieLoco != null ? (float) Math.toDegrees(Math.atan2(cart.bogieLoco.posZ - cart.posZ, cart.bogieLoco.posX - cart.posX)) : cart.rotationYaw; break;
 				default: locoSrc = newYaw;                      break;
 			}
-			// PER-MODEL correction: different loco models were authored facing different
-			// axes, so two locos with IDENTICAL direction data can render 90 apart. Add a
-			// live-tunable offset keyed by class name, e.g. off_EntityLocoDieselBapCF7round=90.
-			// CF7round's model is authored 90 off from the CF7 model, so bake that as its
-			// default correction (still overridable live via off_<class> in the conf file).
+			// live-tunable per model, e.g. off_EntityLocoDieselBapCF7round=90 (the CF7 round cab once had 90 built in here:
+			// that only made up for the turn its model asks for itself, see #54 below)
 			cart.seatYaw = locoSrc;   // #25: seat the driver by the same yaw the model is drawn with
-			float modelDefault = cart.getClass().getSimpleName().equals("EntityLocoDieselBapCF7round") ? 90.0F : 0.0F;
-			float modelOff = conf("off_" + cart.getClass().getSimpleName(), modelDefault);
+			float modelOff = conf("off_" + cart.getClass().getSimpleName(), 0.0F);
 			float locoRot = conf("locoA", 90.0F) + conf("locoB", -1.0F) * locoSrc + modelOff;
 			// [TC-FLIP] log any sudden 90+ degree turn of a loco body so a remaining flip shows its cause.
 			Float prevRot = LAST_ROT.put(cart.getEntityId(), locoRot);
@@ -451,16 +447,21 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		for (RenderEnum renders : RenderEnum.values()) {
 			if (renders.getEntityClass() != null && renders.getEntityClass().equals(cart.getClass())) {
 				//loadTexture(getTextureFile(renders.getTexture(), renders.getIsMultiTextured(), cart));
-				if (renders.getTrans() != null) {
-					GL11.glTranslatef(renders.getTrans()[0], renders.getTrans()[1], renders.getTrans()[2]);
+				// #54: what the model itself says comes first, as in 1.7.10; it was never asked, so these stood with their middle on the rear bogie
+				tmt.ModelBase model = renders.getModel();
+				float[] trans = model.getTrans() != null ? model.getTrans() : renders.getTrans();
+				float[] rotate = model.getRotate() != null ? model.getRotate() : renders.getRotate();
+				float[] scale = model.getScale() != null ? model.getScale() : renders.getScale();
+				if (trans != null) {
+					GL11.glTranslatef(trans[0], trans[1], trans[2]);
 				}
-				if (renders.getRotate() != null) {
-					GL11.glRotatef(renders.getRotate()[0], 1.0F, 0.0F, 0.0F);
-					GL11.glRotatef(renders.getRotate()[1], 0.0F, 1.0F, 0.0F);
-					GL11.glRotatef(renders.getRotate()[2], 0.0F, 0.0F, 1.0F);
+				if (rotate != null) {
+					GL11.glRotatef(rotate[0], 1.0F, 0.0F, 0.0F);
+					GL11.glRotatef(rotate[1], 0.0F, 1.0F, 0.0F);
+					GL11.glRotatef(rotate[2], 0.0F, 0.0F, 1.0F);
 				}
-				if (renders.getScale() != null) {
-					GL11.glScalef(renders.getScale()[0], renders.getScale()[1], renders.getScale()[2]);
+				if (scale != null) {
+					GL11.glScalef(scale[0], scale[1], scale[2]);
 				}
 				Tessellator.bindTexture(getTexture(cart));
 
@@ -470,7 +471,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 						skyLight / 65536f);
 
 
-				renders.getModel().render(cart, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+				model.render(cart, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
 
 				//GL11.glEnable(GL11.GL_LIGHTING);
 
@@ -522,7 +523,7 @@ public class RenderRollingStock extends Render<EntityRollingStock> {
 		if (cached != null) return cached;
 
 		ResourceLocation result = null;
-		if (c >= 0 && c <= 15) {
+		if (c >= 0) {   // also 100 "Empty" and 101 "Full": the lava tank car has no other pictures (#55)
 			// colored variant, e.g. "ice1_engine_" + "Blue" -> "ice1_engine_blue.png".
 			// getColorAsString has holes (9-12 return null) and not every train ships every
 			// colour, so this MUST be existence-checked or Cleanroom's texture loader NPE-crashes

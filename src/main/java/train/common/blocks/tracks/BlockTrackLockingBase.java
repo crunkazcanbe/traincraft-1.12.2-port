@@ -1,7 +1,6 @@
 package train.common.blocks.tracks;
 
-import mods.railcraft.api.events.CartLockdownEvent.Lock;
-import mods.railcraft.api.events.CartLockdownEvent.Release;
+import mods.railcraft.api.events.CartLockdownEvent;
 import train.common.tracks.ITrackLockdown;
 import train.common.tracks.ITrackPowered;
 import net.minecraft.entity.item.EntityMinecart;
@@ -54,14 +53,14 @@ public abstract class BlockTrackLockingBase extends TrackBaseTraincraft implemen
 	}
 
 	protected void lockCart(EntityMinecart cart) {
-		if (cart != null) {
-			MinecraftForge.EVENT_BUS.post(new Lock(cart, new BlockPos(getX(), getY(), getZ())));
+		if (cart != null && train.common.tracks.RailTools.RAILCRAFT) {
+			Railcraft.tell(cart, new BlockPos(getX(), getY(), getZ()), true);
 		}
 	}
 
 	protected void releaseCart(EntityMinecart cart) {
-		if (cart != null) {
-			MinecraftForge.EVENT_BUS.post(new Release(cart, new BlockPos(getX(), getY(), getZ())));
+		if (cart != null && train.common.tracks.RailTools.RAILCRAFT) {
+			Railcraft.tell(cart, new BlockPos(getX(), getY(), getZ()), false);
 		}
 	}
 
@@ -120,5 +119,12 @@ public abstract class BlockTrackLockingBase extends TrackBaseTraincraft implemen
 		this.delay = data.readByte();
 
 		markBlockNeedsUpdate();
+	}
+
+	/** Its own class, so that Java only looks for Railcraft's events when Railcraft is there. */
+	private static final class Railcraft {
+		static void tell(EntityMinecart cart, BlockPos pos, boolean lock) {
+			MinecraftForge.EVENT_BUS.post(lock ? new CartLockdownEvent.Lock(cart, pos) : new CartLockdownEvent.Release(cart, pos));
+		}
 	}
 }

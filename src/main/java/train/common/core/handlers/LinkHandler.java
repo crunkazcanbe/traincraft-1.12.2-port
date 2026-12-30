@@ -315,6 +315,8 @@ public class LinkHandler {
 					}
 
 					cart2.isAttached = true;
+					cart1.coupledTick = cart1.ticksExisted;
+					cart2.coupledTick = cart2.ticksExisted;
 
 					cart2.isAttaching = false;
 
@@ -395,6 +397,15 @@ public class LinkHandler {
 	/**
 	 * Handles the cart coupling physics
 	 */
+	/** Where the front bogie belongs: always the same length ahead of the car. The bogie itself comes along a tick late, and a
+	 *  spring that pulls on that swings itself up: tail cars (bogie towards the locomotive) shook until they jumped the rails. */
+	private static double[] front(EntityRollingStock c) {
+		if (c.bogieLoco == null) return null;
+		double x = c.bogieLoco.posX - c.posX, z = c.bogieLoco.posZ - c.posZ, d = Math.sqrt(x * x + z * z);
+		double k = d > 0.1 ? Math.abs(c.bogieShift) / d : 1;
+		return new double[]{c.posX + x * k, c.posZ + z * k};
+	}
+
 	private void StakePhysic(EntityRollingStock cart1, EntityRollingStock cart2, int linkIndex) {
 		if (world.isRemote || cart1.ticksExisted<5 || cart2.ticksExisted<5) {
 			return;
@@ -410,6 +421,7 @@ public class LinkHandler {
 			double distancesZ[] = new double[4];
 			double euclidian[] = new double[4];
 
+			double[] front1 = front(cart1), front2 = front(cart2);
 			double d=0;
 			double d1=0;
 			double vecX=0;
@@ -422,8 +434,8 @@ public class LinkHandler {
 					distancesX[0] = cart1.posX - cart2.posX ;
 					distancesZ[0] = cart1.posZ - cart2.posZ ;
 
-					distancesX[1] = cart1.bogieLoco.posX - cart2.posX ;
-					distancesZ[1] = cart1.bogieLoco.posZ - cart2.posZ ;
+					distancesX[1] = front1[0] - cart2.posX ;
+					distancesZ[1] = front1[1] - cart2.posZ ;
 
 					distancesX[2] = 100;
 					distancesZ[2] = 100;
@@ -436,8 +448,8 @@ public class LinkHandler {
 				}else if(cart1.bogieLoco==null){
 					distancesX[0] = cart1.posX - cart2.posX ;
 					distancesZ[0] = cart1.posZ - cart2.posZ ;
-					distancesX[1] = cart1.posX - cart2.bogieLoco.posX ;
-					distancesZ[1] = cart1.posZ - cart2.bogieLoco.posZ ;
+					distancesX[1] = cart1.posX - front2[0] ;
+					distancesZ[1] = cart1.posZ - front2[1] ;
 
 					distancesX[2] = 100;
 					distancesZ[2] = 100;
@@ -450,12 +462,12 @@ public class LinkHandler {
 				}else{
 					distancesX[0] = cart1.posX - cart2.posX ;
 					distancesZ[0] = cart1.posZ - cart2.posZ ;
-					distancesX[1] = cart1.bogieLoco.posX - cart2.posX ;
-					distancesZ[1] = cart1.bogieLoco.posZ - cart2.posZ ;
-					distancesX[2] = cart1.posX - cart2.bogieLoco.posX ;
-					distancesZ[2] = cart1.posZ - cart2.bogieLoco.posZ ;
-					distancesX[3] = cart1.bogieLoco.posX - cart2.bogieLoco.posX ;
-					distancesZ[3] = cart1.bogieLoco.posZ - cart2.bogieLoco.posZ ;
+					distancesX[1] = front1[0] - cart2.posX ;
+					distancesZ[1] = front1[1] - cart2.posZ ;
+					distancesX[2] = cart1.posX - front2[0] ;
+					distancesZ[2] = cart1.posZ - front2[1] ;
+					distancesX[3] = front1[0] - front2[0] ;
+					distancesZ[3] = front1[1] - front2[1] ;
 
 					for(int i = 0; i< distancesX.length;i++){
 						euclidian[i] = (float) Math.sqrt((distancesX[i] * distancesX[i]) + (distancesZ[i] * distancesZ[i]));
@@ -513,6 +525,11 @@ public class LinkHandler {
 
 			double springX = limitForce(0.4D * stretch * vecX * -1);
 			double springZ = limitForce(0.4D * stretch * vecZ * -1);
+			// coupled while standing too close: ease them apart, or the spring throws a car at over 100 km/h into the next one
+			if (stretch < 0 && (cart1.justCoupled() || cart2.justCoupled())) {
+				springX = limitForce(springX, 0.05D);
+				springZ = limitForce(springZ, 0.05D);
+			}
 
 
 

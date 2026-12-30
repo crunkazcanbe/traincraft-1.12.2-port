@@ -34,7 +34,7 @@ public class BlockTCRailGag extends Block {
 	@Override
 	public void breakBlock(World world, BlockPos pos, IBlockState state) {
 		TileEntity tile = world.getTileEntity(pos);
-		if (tile instanceof TileTCRailGag) {
+		if (tile instanceof TileTCRailGag && ((TileTCRailGag) tile).hasOrigin()) {
 			TileTCRailGag tileEntity = (TileTCRailGag) tile;
 			BlockPos origin = new BlockPos(tileEntity.originX, tileEntity.originY, tileEntity.originZ);
 			world.destroyBlock(origin, false);
@@ -56,7 +56,7 @@ public class BlockTCRailGag extends Block {
 	@Override
 	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighborBlock, BlockPos fromPos) {
 		TileEntity tile = world.getTileEntity(pos);
-		if (tile instanceof TileTCRailGag) {
+		if (tile instanceof TileTCRailGag && ((TileTCRailGag) tile).hasOrigin()) {
 			TileTCRailGag tileEntity = (TileTCRailGag) tile;
 			BlockPos origin = new BlockPos(tileEntity.originX, tileEntity.originY, tileEntity.originZ);
 			if (world.isAirBlock(origin)) {
@@ -74,7 +74,7 @@ public class BlockTCRailGag extends Block {
 	@Override
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
 		TileEntity tile = world.getTileEntity(pos);
-		if (tile instanceof TileTCRailGag) {
+		if (tile instanceof TileTCRailGag && ((TileTCRailGag) tile).hasOrigin()) {
 			float bbHeight = ((TileTCRailGag) tile).bbHeight;
 			return new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, bbHeight, 1.0D);
 		}

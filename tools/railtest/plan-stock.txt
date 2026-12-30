@@ -1,0 +1,30 @@
+GS4 train turn10 | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 VERY_LARGE_TURN:R S:40
+GS4 train turn32 | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 TURN_32X32:R S:40
+GS4 train t45 | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 SUPER_LARGE_45DEGREE_TURN:R S:40
+GS4 train cslope | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:40
+GS4 train cross | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 TWO_WAYS_CROSSING S:40
+GS4 train sw45 | 01 | 20,35 | EntityLocoSteamGS4,EntityTenderGS4,EntityPassengerGS4,EntityPassengerGS4_Tail | S:40 MEDIUM_45DEGREE_SWITCH:L:div S:40
+DD35A turn10 | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 VERY_LARGE_TURN:R S:40
+DD35A turn32 | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 TURN_32X32:R S:40
+DD35A t45 | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 SUPER_LARGE_45DEGREE_TURN:R S:40
+DD35A cslope | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:40
+DD35A cross | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 TWO_WAYS_CROSSING S:40
+DD35A sw45 | 01 | 20,35 | EntityLocoDieselDD35A,EntityFreightHopperUS | S:40 MEDIUM_45DEGREE_SWITCH:L:div S:40
+mogul turn10 | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 VERY_LARGE_TURN:R S:40
+mogul turn32 | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 TURN_32X32:R S:40
+mogul t45 | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 SUPER_LARGE_45DEGREE_TURN:R S:40
+mogul cslope | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:40
+mogul cross | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 TWO_WAYS_CROSSING S:40
+mogul sw45 | 01 | 20,35 | EntityLocoSteamMogulBlue,EntityFreightHopperUS | S:40 MEDIUM_45DEGREE_SWITCH:L:div S:40
+shunter turn10 | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 VERY_LARGE_TURN:R S:40
+shunter turn32 | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 TURN_32X32:R S:40
+shunter t45 | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 SUPER_LARGE_45DEGREE_TURN:R S:40
+shunter cslope | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:40
+shunter cross | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 TWO_WAYS_CROSSING S:40
+shunter sw45 | 01 | 20,35 | EntityLocoDieselShunter,EntityPassengerBlue,EntityPassengerBlue | S:40 MEDIUM_45DEGREE_SWITCH:L:div S:40
+ICE turn10 | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 VERY_LARGE_TURN:R S:40
+ICE turn32 | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 TURN_32X32:R S:40
+ICE t45 | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 SUPER_LARGE_45DEGREE_TURN:R S:40
+ICE cslope | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 VERY_LARGE_CURVED_SLOPE_DYNAMIC:L S:40
+ICE cross | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 TWO_WAYS_CROSSING S:40
+ICE sw45 | 01 | 20,35 | EntityLocoElectricICE1,EntityPassengerICE_1class,EntityPassengerICE_2class | S:40 MEDIUM_45DEGREE_SWITCH:L:div S:40

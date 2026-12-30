@@ -22,6 +22,12 @@ import java.util.Set;
  * follow that rename here.
  */
 public abstract class RailTools {
+	/** Railcraft is optional: its classes may only be touched when it is there. */
+	public static final boolean RAILCRAFT = net.minecraftforge.fml.common.Loader.isModLoaded("railcraft");
+
+	public static boolean isCrowbar(ItemStack stack) {
+		return RAILCRAFT && stack != null && !stack.isEmpty() && stack.getItem() instanceof mods.railcraft.api.items.IToolCrowbar;
+	}
 
 	public static boolean isRailBlockAt(IBlockAccess world, int x, int y, int z) {
 		return world.getBlockState(new BlockPos(x, y, z)).getBlock() instanceof BlockRailBase;
@@ -32,7 +38,7 @@ public abstract class RailTools {
 	}
 
 	public static boolean isTrackItem(ItemStack stack) {
-		return stack != null && !stack.isEmpty() && (stack.getItem() instanceof ITrackItem || stack.getItem() instanceof ItemTCRail);
+		return stack != null && !stack.isEmpty() && (stack.getItem() instanceof ItemTCRail || RAILCRAFT && stack.getItem() instanceof ITrackItem);
 	}
 
 	public static boolean isCartLockedDown(EntityMinecart cart) {

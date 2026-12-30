@@ -382,6 +382,9 @@ public class TileTCRail extends TileEntity implements net.minecraft.util.ITickab
 			slopeAngle = 0.0444;
 		}
 
+		// 29x29 left turns laid facing west got the radius of the 32x32 one: trains jumped off sideways. Mend the laid ones too.
+		if (r == 31.5 && type.contains("29X29")) r = 28.5;
+
 		if (type.equals(ItemTCRail.TrackTypes.LARGE_CURVED_SLOPE_DYNAMIC.getLabel())) {
 			slopeAngle = 0.1558;
 		}

@@ -60,6 +60,7 @@ public class EntityFreightBapDOT11129080 extends LiquidTank {
                 nbttaglist.appendTag(nbttagcompound1);
             }
         }
+		nbttagcompound.setTag("Items", nbttaglist);
     }
 
     @Override

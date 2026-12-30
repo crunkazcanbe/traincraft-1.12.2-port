@@ -81,4 +81,9 @@ public class ModelBase extends Model<Object> {
 		rotate(r9, x, y, z);
 	}
 	
+
+	/** A model can bring its own place, turn and size; null = the ones in RenderEnum. About 50 models do (#54). */
+	public float[] getTrans() { return null; }
+	public float[] getRotate() { return null; }
+	public float[] getScale() { return null; }
 }

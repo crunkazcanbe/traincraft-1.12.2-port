@@ -55,13 +55,6 @@ public class ClientTickHandler {
 				}
 			}
 		}
-		if(!isHidden && Loader.isModLoaded("NotEnoughItems")) {
-			if(mc.world != null && mc.world.playerEntities != null) {
-				Traincraft.proxy.doNEICheck(new ItemStack(Block.getBlockFromName(Info.modID + ":tcRail")));
-				Traincraft.proxy.doNEICheck(new ItemStack(Block.getBlockFromName(Info.modID + ":tcRailGag")));
-				isHidden = true;
-			}
-		}
 	}
 
 }

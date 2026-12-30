@@ -67,6 +67,8 @@ public class TraincraftUtil{
             return 101;
         } else if (c.equals("Empty")){
             return 100;
+        } else if (c.startsWith("Skin")){   // 16 and up: liveries beyond the 16 dyes, chosen with the paintbrush
+            return (byte) Integer.parseInt(c.substring(4));
         }
         return 0;
     }

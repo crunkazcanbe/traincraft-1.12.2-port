@@ -1,5 +1,6 @@
 package train.common.entity.rollingStock;
 
+import train.common.tracks.RailTools;
 import com.mojang.authlib.GameProfile;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -224,7 +225,7 @@ public class EntityTracksBuilder extends EntityRollingStock implements IInventor
 					fuelTrain += 300;
 					decrStackSize(0, 1);
 				}
-				if (BuilderInvent[0] != null && PluginRailcraft.RailcraftParts.INGOT_STEEL.stack != null && BuilderInvent[0].isItemEqual(PluginRailcraft.RailcraftParts.INGOT_STEEL.stack) && getFuel() + 800 < maxFuel) {
+				if (BuilderInvent[0] != null && PluginRailcraft.RailcraftParts.INGOT_STEEL.stack() != null && BuilderInvent[0].isItemEqual(PluginRailcraft.RailcraftParts.INGOT_STEEL.stack()) && getFuel() + 800 < maxFuel) {
 					fuelTrain += 800;
 					decrStackSize(0, 1);
 				}
@@ -1057,7 +1058,7 @@ public class EntityTracksBuilder extends EntityRollingStock implements IInventor
 	public static boolean placeRailAt(EntityTracksBuilder builder, ItemStack stack, World world, int i, int j, int k) {
 		if (stack == null)
 			return false;
-		if (stack.getItem() instanceof ITrackItem)
+		if (RailTools.RAILCRAFT && stack.getItem() instanceof ITrackItem)
 			return ((ITrackItem) stack.getItem()).placeTrack(stack.copy(), null, world, new net.minecraft.util.math.BlockPos(i, j, k), null);
 		if (stack.getItem() instanceof ItemBlock) {
 			Block block = ((ItemBlock) stack.getItem()).getBlock();

@@ -79,7 +79,8 @@ public class RecipeHandler {
 
 		/* Driver Clothes*/
 		GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "recipe_9"), (ResourceLocation) null, new ItemStack(ItemIDs.pants_driver_paintable.item, 1),  "XXX", "XLX", "X$X", Character.valueOf('L'), Items.LEATHER_LEGGINGS,Character.valueOf('$'), new ItemStack(Items.DYE, 1, 4), Character.valueOf('X'), Items.STRING);
-		GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "recipe_10"), (ResourceLocation) null, new ItemStack(ItemIDs.jacket_driver_paintable.item, 1),  "X X", "XRX", "XPX", Character.valueOf('X'), new ItemStack(Items.DYE, 1, 4), Character.valueOf('P'), Items.LEATHER_CHESTPLATE,Character.valueOf('R'),  new ItemStack(Items.DYE, 1, 1) );
+		// red wool, not red dye: a leather chestplate with nothing but dyes is Minecraft's own dyeing recipe, which wins
+		GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "recipe_10"), (ResourceLocation) null, new ItemStack(ItemIDs.jacket_driver_paintable.item, 1),  "X X", "XRX", "XPX", Character.valueOf('X'), new ItemStack(Items.DYE, 1, 4), Character.valueOf('P'), Items.LEATHER_CHESTPLATE,Character.valueOf('R'),  new ItemStack(Blocks.WOOL, 1, 14) );
 		GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "recipe_11"), (ResourceLocation) null, new ItemStack(ItemIDs.hat_driver_paintable.item, 1), "#$#", "# #", Character.valueOf('$'), new ItemStack(Items.DYE, 1, 4), Character.valueOf('#'), Items.STRING );
 		
 		/* Ticket Man Clothes */
@@ -271,7 +272,7 @@ public class RecipeHandler {
 					TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.propeller.item, 2),  " # ", "#X#", " # ", Character.valueOf('#'), plankItem, Character.valueOf('X'), ironingot );// Propeller
 				}
 				TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.steelchimney.item, 2),  "# #", "# #", "# #", Character.valueOf('#'), steelItem );// Bogie
-				TrainCraftingManager.instance.addRecipe(new ItemStack(Items.FLINT_AND_STEEL, 2),  "* ", " #", Character.valueOf('*'), steelItem, Character.valueOf('#'), Items.FLINT );
+				TrainCraftingManager.instance.addRecipe(new ItemStack(Items.FLINT_AND_STEEL, 2),  "*  ", " # ", Character.valueOf('*'), steelItem, Character.valueOf('#'), Items.FLINT );
 
 
 				TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.transmition.item, 1),  " # ", "#X#", " # ", Character.valueOf('#'), steelItem, Character.valueOf('X'), ItemIDs.diesel.item );// transmition
@@ -363,11 +364,11 @@ public class RecipeHandler {
 				"   ", " S ", " B ", 'S', ItemIDs.tcRailVeryLargeSlopeWood.item, 'B', Blocks.GRAVEL );
 
 		TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.tcRailSlopeBallast.item, 1),
-				"   ", " S ", " B ", 'S', ItemIDs.tcRailSlopeWood.item, 'B', Blocks.GRAVEL );
+				"   ", " S ", " B ", 'S', ItemIDs.tcRailSlopeWood.item, 'B', new ItemStack(BlockIDs.oreTC.block, 1, 3) );
 		TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.tcRailLargeSlopeBallast.item, 1),
-				"   ", " S ", " B ", 'S', ItemIDs.tcRailLargeSlopeWood.item, 'B', Blocks.GRAVEL );
+				"   ", " S ", " B ", 'S', ItemIDs.tcRailLargeSlopeWood.item, 'B', new ItemStack(BlockIDs.oreTC.block, 1, 3) );
 		TrainCraftingManager.instance.addRecipe(new ItemStack(ItemIDs.tcRailVeryLargeSlopeBallast.item, 1),
-				"   ", " S ", " B ", 'S', ItemIDs.tcRailVeryLargeSlopeWood.item, 'B', Blocks.GRAVEL );
+				"   ", " S ", " B ", 'S', ItemIDs.tcRailVeryLargeSlopeWood.item, 'B', new ItemStack(BlockIDs.oreTC.block, 1, 3) );
 
 
 		// Large Slope Wood

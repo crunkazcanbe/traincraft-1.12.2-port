@@ -1,5 +1,6 @@
 package train.common.api;
 
+import train.common.core.util.FluidLink;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -20,7 +21,6 @@ public abstract class Tender extends Freight implements IFluidHandler {
 	private int update = 8;
 	private StandardTank theTank;
 	private IFluidTank[] tankArray = new IFluidTank[1];
-	public TileEntity[] blocksToCheck;
 	/**
 	 * 
 	 * @param world
@@ -178,25 +178,7 @@ public abstract class Tender extends Freight implements IFluidHandler {
 
 		if(ticksExisted%5==0 && fill(EnumFacing.UP, new FluidStack(FluidRegistry.WATER,100), false)==100) {
 			FluidStack drain =null;
-			blocksToCheck = new TileEntity[]{world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY - 1), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 2), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 3), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 4), MathHelper.floor(posZ)))
-			};
-
-			for (TileEntity block : blocksToCheck) {
-				if (drain == null && block instanceof IFluidHandler) {
-					for (EnumFacing direction : EnumFacing.values()) {
-						if(((IFluidHandler) block).drain(direction,100,false)!=null &&
-								((IFluidHandler) block).drain(direction,100,false).getFluid()==FluidRegistry.WATER &&
-								((IFluidHandler) block).drain(direction,100,false).amount==100
-						) {
-							drain = ((IFluidHandler) block).drain(direction, 100, true);
-							break;
-						}
-					}
-				}
-			}
+			drain = FluidLink.draw(this, 100, f -> f.getFluid() == FluidRegistry.WATER);
 			if (drain ==null && cartLinked1 instanceof LiquidTank
 					&& !(cartLinked1 instanceof EntityBUnitEMDF7) && !(cartLinked1 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)) {
 				if (getFluid() == null) {
@@ -332,5 +314,15 @@ public abstract class Tender extends Freight implements IFluidHandler {
 				}
 			}
 		}
+	}
+
+	@Override
+	public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability, EnumFacing side) {
+		return FluidLink.capability(capability, this, side) != null || super.hasCapability(capability, side);
+	}
+	@Override
+	public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing side) {
+		T tank = FluidLink.capability(capability, this, side);
+		return tank != null ? tank : super.getCapability(capability, side);
 	}
 }

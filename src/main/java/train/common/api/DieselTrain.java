@@ -1,5 +1,6 @@
 package train.common.api;
 
+import train.common.core.util.FluidLink;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -56,6 +57,7 @@ public abstract class DieselTrain extends Locomotive {
 	public void onUpdate() {
 		super.onUpdate();
 		if (!world.isRemote) {
+			if (ticksExisted % 5 == 0 && isLocoTurnedOn()) refuel();
 			if (theTank.getFluidAmount() != Integer.parseInt(this.dataWatcher.getWatchableObjectString(23).split("-_-")[1])){
 				this.dataWatcher.updateObject(23,(theTank.getFluid()!=null?theTank.getFluid().getUnlocalizedName():"null")+"-_-"+theTank.getFluidAmount());
 				fuelTrain = theTank.getFluidAmount();
@@ -168,57 +170,44 @@ public abstract class DieselTrain extends Locomotive {
 		return locoInvent0;
 	}
 
+	/** From a tank under or over the track, or from a coupled tank car. This used to be asked only every 100th tick and only if
+	 *  that tick was a multiple of 5, which it never was: a running diesel took nothing from the tank car behind it. */
+	private void refuel() {
+		if (getTank().getFluidAmount() + 100 >= maxTank) return;
+		FluidStack drain = FluidLink.draw(this, 100, f -> theTank.fill(f, false) == 100);
+		if(drain==null && cartLinked1 instanceof LiquidTank && !(cartLinked1 instanceof EntityBUnitEMDF7) && !(cartLinked1 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
+			if (getFluid() == null) {
+				drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
+				if (drain == null){
+					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
+				}
+			} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
+				drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
+			} else {
+				drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
+			}
+		} else if (drain==null && cartLinked2 instanceof LiquidTank && !(cartLinked2 instanceof EntityBUnitEMDF7) && !(cartLinked2 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
+			if (getFluid() == null) {
+				drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
+				if (drain == null){
+					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
+				}
+			} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
+				drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
+			} else {
+				drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 100), true);
+			}
+		}
+		if (drain != null){
+			fill(EnumFacing.UP, drain, true);
+		}
+	}
+
 	@Override
 	protected void updateFuelTrain(int amount) {
 		if (!this.isLocoTurnedOn()) {
 			motionX *= 0.8;
 			motionZ *= 0.8;
-		} else if (ticksExisted%5==0 &&getTank().getFluidAmount()+100 < maxTank) {
-			FluidStack drain = null;
-			blocksToCheck = new TileEntity[]{world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY - 1), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 2), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 3), MathHelper.floor(posZ))),
-					world.getTileEntity(new net.minecraft.util.math.BlockPos(MathHelper.floor(posX), MathHelper.floor(posY + 4), MathHelper.floor(posZ)))
-			};
-
-			for (TileEntity block : blocksToCheck) {
-				if (drain == null && block instanceof IFluidHandler) {
-					for (EnumFacing direction : EnumFacing.values()) {
-						if (((IFluidHandler) block).drain(100, false) != null &&
-								(getFluid()==null || ((IFluidHandler) block).drain(100, false).getFluid()==getTank().getFluid().getFluid()) &&
-								((IFluidHandler) block).drain(100, false).amount == 100
-						) {
-							drain = ((IFluidHandler) block).drain(100, true);
-						}
-					}
-				}
-			}
-			if(drain==null && cartLinked1 instanceof LiquidTank && !(cartLinked1 instanceof EntityBUnitEMDF7) && !(cartLinked1 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
-				if (getFluid() == null) {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
-					if (drain == null){
-						drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
-					}
-				} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
-				} else {
-					drain = ((LiquidTank) cartLinked1).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
-				}
-			} else if (drain==null && cartLinked2 instanceof LiquidTank && !(cartLinked2 instanceof EntityBUnitEMDF7) && !(cartLinked2 instanceof EntityBUnitEMDF3) && !(cartLinked1 instanceof EntityBUnitDD35)){
-				if (getFluid() == null) {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
-					if (drain == null){
-						drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 50), true);
-					}
-				} else if (getFluid().getFluid() == LiquidManager.DIESEL) {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.diesel(), 100), true);
-				} else {
-					drain = ((LiquidTank) cartLinked2).drain(EnumFacing.UP, new FluidStack(LiquidManager.refinedFuel(), 100), true);
-				}
-			}
-			if (drain != null){
-				fill(EnumFacing.UP, drain, true);
-			}
 		}
 
 		if (fuelTrain >1 && this.isLocoTurnedOn()) {

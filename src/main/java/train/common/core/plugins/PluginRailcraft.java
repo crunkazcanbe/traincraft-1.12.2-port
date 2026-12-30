@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.oredict.OreDictionary;
+import train.common.Traincraft;
 import train.common.core.util.TraincraftUtil;
 import train.common.library.ItemIDs;
 import train.common.library.Tracks;
@@ -23,9 +24,16 @@ public class PluginRailcraft {
 
 	private static void registerRecipes(){
 		for(Tracks track : Tracks.values()){
-			if(track.crafting != null){
-				GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "track_" + track.getTag().replace(".", "_")), null, track.getOutput(), track.crafting);
+			if(track.crafting == null) continue;
+			Object[] recipe = track.crafting.clone();
+			boolean complete = true;
+			for (int i = 0; i < recipe.length; i++) {
+				if (recipe[i] instanceof RailcraftParts) recipe[i] = ((RailcraftParts) recipe[i]).stack();
+				complete &= recipe[i] != null;
 			}
+			// a part can be switched off in Railcraft's own config: then only this recipe is missing (#53)
+			if (complete) GameRegistry.addShapedRecipe(new ResourceLocation("traincraft", "track_" + track.getTag().replace(".", "_")), null, track.getOutput(), recipe);
+			else Traincraft.tcLog.warn("No recipe for " + track.getTag() + ": Railcraft does not have all of its parts");
 		}
 		GameRegistry.addShapelessRecipe(new ResourceLocation("traincraft", "snowy_steel_track"), (ResourceLocation) null, Tracks.SNOWY_STEEL_TRACK.getOutput(), Ingredient.fromStacks(Tracks.STEEL_TRACK.getTrackSpec().getItem(1)), Ingredient.fromItem(Items.SNOWBALL));
 		GameRegistry.addShapelessRecipe(new ResourceLocation("traincraft", "snowy_copper_track"), (ResourceLocation) null, Tracks.SNOWY_COPPER_TRACK.getOutput(), Ingredient.fromStacks(Tracks.COPPER_TRACK.getTrackSpec().getItem(1)), Ingredient.fromItem(Items.SNOWBALL));
@@ -51,22 +59,27 @@ public class PluginRailcraft {
 	}
 
 	public enum RailcraftParts{
-		COKE("fuel.coke", 0),
+		COKE("fuel_coke", 0),
 		INGOT_STEEL("ingot", 0),
-		RAIL_STANDARD("part.rail", 0),
-		RAIL_ADVANCED("part.rail", 1),
-		RAIL_WOOD("part.rail", 2),
-		RAIL_SPEED("part.rail", 3),
-		RAIL_REINFORCED("part.rail", 4),
-		RAILBED_WOOD("part.railbed", 0),
-		RAILBED_STONE("part.railbed", 1);
+		RAIL_STANDARD("rail", 0),
+		RAIL_ADVANCED("rail", 1),
+		RAIL_WOOD("rail", 2),
+		RAIL_SPEED("rail", 3),
+		RAIL_REINFORCED("rail", 4),
+		RAILBED_WOOD("railbed", 0),
+		RAILBED_STONE("railbed", 1);
 
-		public ItemStack stack;
+		private final String itemName;
+		private final int meta;
 		RailcraftParts(String itemName, int meta){
-			// NOTE: current Railcraft (1.12.2, 12.1.0-beta-8) registers items under the lowercase
-			// "railcraft" domain (the old 1.7.10-era code here used "Railcraft:", which never
-			// actually matched anything in the item registry - see mods.railcraft.common.core.Railcraft.MOD_ID).
-			this.stack = TraincraftUtil.getItemFromUnlocalizedName("railcraft:" + itemName, meta);
+			this.itemName = itemName;
+			this.meta = meta;
+		}
+
+		/** The Railcraft item, or null. Asked for when it is used: the item names are the ones of Railcraft 12, and the
+		 *  list of tracks can be loaded before Railcraft has registered its items (#53). */
+		public ItemStack stack() {
+			return TraincraftUtil.getItemFromUnlocalizedName("railcraft:" + itemName, meta);
 		}
 	}
 

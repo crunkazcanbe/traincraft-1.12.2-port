@@ -8,6 +8,7 @@
 package train.common.tile;
 
 
+import train.common.core.util.FluidLink;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ITickable;
@@ -171,4 +172,14 @@ public class TileGeneratorDiesel extends Energy implements IFluidHandler, ITicka
         return new FluidTankInfo[]{theTank.getInfo()};
     }
 
+
+	@Override
+	public boolean hasCapability(net.minecraftforge.common.capabilities.Capability<?> capability, EnumFacing side) {
+		return FluidLink.capability(capability, this, side) != null || super.hasCapability(capability, side);
+	}
+	@Override
+	public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing side) {
+		T tank = FluidLink.capability(capability, this, side);
+		return tank != null ? tank : super.getCapability(capability, side);
+	}
 }

@@ -159,7 +159,7 @@ public class GuiTender extends GuiContainer {
 
 		if (tender != null) {
 			int load = (tender.getWater());
-			int lo = Math.abs(((load * 50) / (tender.getCartTankCapacity())));
+			int lo = Math.abs(((load * 50) / Math.max(1, tender.getCartTankCapacity())));
 
 			Integer _wId = net.minecraftforge.fluids.FluidRegistry.getRegisteredFluidIDs().get(net.minecraftforge.fluids.FluidRegistry.WATER);
 			if (_wId != null && tender.getLiquidItemID() == _wId) {

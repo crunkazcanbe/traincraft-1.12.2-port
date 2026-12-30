@@ -20,6 +20,10 @@ public class TileTCRailGag extends TileEntity {
 	public float bbHeight = 0.125f;
 	public boolean canPlaceRollingstock = true;
 
+	/** False while a piece is still being laid. Its block would then ask about (0, 0, 0): in worlds with air there (the End,
+	 *  void worlds) the piece took itself apart again and the click failed, and breaking one took away the block at 0, 0, 0. */
+	public boolean hasOrigin() { return originX != 0 || originY != 0 || originZ != 0; }
+
 	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
 

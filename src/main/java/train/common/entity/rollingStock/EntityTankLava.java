@@ -68,6 +68,7 @@ public class EntityTankLava extends LiquidTank {
 				nbttaglist.appendTag(nbttagcompound1);
 			}
 		}
+		nbttagcompound.setTag("Items", nbttaglist);
 	}
 	
 	@Override

@@ -36,7 +36,7 @@ public class BlockCouplerTrack extends TrackBaseTraincraft implements ITrackPowe
 	}
 	@Override
 	public void onMinecartPass(EntityMinecart cart) {
-		if (isPowered() && !(cart instanceof AbstractTrains)) {//So that it attaches minecarts when railcraft is installed
+		if (isPowered() && !(cart instanceof AbstractTrains) && train.common.tracks.RailTools.RAILCRAFT) {//So that it attaches minecarts when railcraft is installed
 			ILinkageManager lm = CartToolsAPI.linkageManager();
 			if (taggedCart != null)
 				lm.createLink(this.taggedCart, cart);
@@ -52,7 +52,7 @@ public class BlockCouplerTrack extends TrackBaseTraincraft implements ITrackPowe
 			}
 			this.taggedCart = cart;
 		}
-		if (!isPowered() && !(cart instanceof AbstractTrains)) {
+		if (!isPowered() && !(cart instanceof AbstractTrains) && train.common.tracks.RailTools.RAILCRAFT) {
 			ILinkageManager lm = CartToolsAPI.linkageManager();
 			if (taggedCart != null)
 				lm.breakLink(this.taggedCart, cart);
@@ -61,7 +61,7 @@ public class BlockCouplerTrack extends TrackBaseTraincraft implements ITrackPowe
 
 		if (!isPowered() && cart instanceof AbstractTrains) {
 			((AbstractTrains) cart).isAttached = false;
-			if (taggedCart != null)
+			if (taggedCart instanceof AbstractTrains)
 				((AbstractTrains) taggedCart).isAttaching = false;
 			this.taggedCart = cart;
 		}

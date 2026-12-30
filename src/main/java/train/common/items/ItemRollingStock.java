@@ -279,7 +279,7 @@ public class ItemRollingStock extends ItemMinecart {
 
 				if (dir == 2) {
 					rollingStock.rotationYaw = 0;
-					rollingStock.serverRealRotation = (meta == 0) ? -90 : 180;
+					rollingStock.serverRealRotation = (meta == 0 || meta == 2) ? -90 : 180;   // also for cars: laid facing the other way (2, 3) a car with bogies stood across the track
 					if (getBlock(world, i, j, k) == BlockIDs.tcRail.block || getBlock(world, i, j, k) == BlockIDs.tcRailGag.block) {
 						rollingStock.rotationYaw = (meta == 0 || meta == 2) ? 90 : 0;
 					}
@@ -296,7 +296,7 @@ public class ItemRollingStock extends ItemMinecart {
 				}
 				if (dir == 1) {
 					rollingStock.rotationYaw = 90;
-					rollingStock.serverRealRotation = (meta == 1) ? 180 : -90;
+					rollingStock.serverRealRotation = (meta == 1 || meta == 3) ? 180 : -90;
 					if (getBlock(world, i, j, k) == BlockIDs.tcRail.block || getBlock(world, i, j, k) == BlockIDs.tcRailGag.block) {
 						rollingStock.rotationYaw = (meta == 1 || meta == 3) ? 0 : 90;
 					}
@@ -313,7 +313,7 @@ public class ItemRollingStock extends ItemMinecart {
 				}
 				if (dir == 0) {
 					rollingStock.rotationYaw = -178.5F;
-					rollingStock.serverRealRotation = (meta == 0) ? 90 : 0;
+					rollingStock.serverRealRotation = (meta == 0 || meta == 2) ? 90 : 0;
 					if (getBlock(world, i, j, k) == BlockIDs.tcRail.block || getBlock(world, i, j, k) == BlockIDs.tcRailGag.block) {
 						rollingStock.rotationYaw = (meta == 0 || meta == 2) ? -90 : 178.5F;
 					}
@@ -334,7 +334,7 @@ public class ItemRollingStock extends ItemMinecart {
 				}
 				if (dir == 3) {
 					rollingStock.rotationYaw = 178.5F;
-					rollingStock.serverRealRotation = (meta == 1) ? 0 : 90;
+					rollingStock.serverRealRotation = (meta == 1 || meta == 3) ? 0 : 90;
 					if (getBlock(world, i, j, k) == BlockIDs.tcRail.block || getBlock(world, i, j, k) == BlockIDs.tcRailGag.block) {
 						rollingStock.rotationYaw = (meta == 1 || meta == 3) ? 178.5F : 90;
 					}
